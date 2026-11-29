@@ -1,3 +1,4 @@
+import {approvalFixture} from './approval-fixture';
 import { expect, test } from '@playwright/test';
 
 const profile = {
@@ -87,18 +88,15 @@ test('个人档案支持选择出生日期并提交证件号变更', async ({ pa
 });
 
 test('人员档案审批页可展示申请并通过审批', async ({ page }) => {
-  let decisionBody: Record<string, unknown> = {};
-  await page.route('**/api/hr/profiles/change-requests/pending', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'success', data: [{ id: 21, applicantName: '张三', status: 'PENDING', beforeData: JSON.stringify({ gender: 'MALE', address: '深圳市南山区', educations: [{ schoolName: '原学校', educationLevel: 'BACHELOR' }] }), afterData: JSON.stringify({ gender: 'MALE', address: '广州市天河区', educations: [] }), createdAt: '2026-11-17 10:00:00' }] }) }));
-  await page.route('**/api/hr/profiles/change-requests/21/decide', async (route) => { decisionBody = JSON.parse(route.request().postData() || '{}'); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'success', data: { id: 21, status: 'APPROVED' } }) }); });
+  const state=await approvalFixture(page,'PROFILE',{id:21,applicantName:'张三',beforeData:{gender:'MALE',address:'深圳市南山区',educations:[{schoolName:'原学校',educationLevel:'BACHELOR'}]},afterData:{gender:'MALE',address:'广州市天河区',educations:[]}},'PENDING');
   await page.goto('/oa/approval/profile-change-requests');
-  await expect(page.getByText('人员档案审批', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('审核中心', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('张三', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: '去审核' }).click();
   await expect(page.getByText('修改前', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('居住地址', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('性别', { exact: true })).not.toBeVisible();
   await expect(page.getByText('教育经历', { exact: true })).not.toBeVisible();
-  await page.getByTestId('profile-change-approve').click();
-  await expect(page.getByText('档案变更已通过')).toBeVisible();
-  expect(decisionBody).toEqual({ approve: true, comment: '同意档案变更' });
+  await page.getByRole('button',{name:'审核通过'}).click();
+  await expect.poll(()=>state.body).toEqual({approve:true,node:'PENDING',opinion:''});
 });

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { approvalFixture } from './approval-fixture';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/login');
@@ -68,34 +69,12 @@ const detailClaim = {
 test('待审批列表只提供去审核，详情支持附件预览和必填驳回原因', async ({
   page,
 }) => {
-  let decisionBody: Record<string, unknown> = {};
-  await page.route('**/api/oa/expenses/pending', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        code: 0,
-        message: 'success',
-        data: [pendingClaim],
-      }),
-    }),
+  const state = await approvalFixture(
+    page,
+    'EXPENSE',
+    detailClaim,
+    'REVIEWING',
   );
-  await page.route('**/api/oa/expenses/88/review', async (route) => {
-    decisionBody = route.request().postDataJSON();
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ code: 0, message: 'success', data: null }),
-    });
-  });
-  await page.route('**/api/oa/expenses/88', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ code: 0, message: 'success', data: detailClaim }),
-    }),
-  );
-
   await page.goto('/oa/approval/expense-review');
   await expect(page.getByText('张三', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: '去审核' })).toBeVisible();
@@ -103,29 +82,23 @@ test('待审批列表只提供去审核，详情支持附件预览和必填驳�
   await expect(page.getByRole('button', { name: '驳回' })).toHaveCount(0);
 
   await page.getByRole('button', { name: '去审核' }).click();
-  await expect(page).toHaveURL(/\/oa\/expense\/88/);
+  await expect(page).toHaveURL(/approval-center\/2\/21\/EXPENSE\/88/);
   await expect(page.getByText('交通发票.jpg', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: /预览发票/ }).click();
+  await page.getByRole('button', { name: /交通发票/ }).click();
   await expect(
     page.getByRole('dialog').getByText('交通发票.jpg'),
   ).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
   await page.getByRole('button', { name: /驳\s*回/, exact: true }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /确\s*认\s*驳\s*回/ })
-    .click();
   await expect(page.getByText('请填写驳回原因')).toBeVisible();
-  await page.getByLabel('驳回原因').fill('票据金额与明细不一致');
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /确\s*认\s*驳\s*回/ })
-    .click();
+  await page.getByLabel('审核意见').fill('票据金额与明细不一致');
+  await page.getByRole('button', { name: /驳\s*回/, exact: true }).click();
   await expect
-    .poll(() => decisionBody)
+    .poll(() => state.body)
     .toEqual({
-      action: 'REJECT',
+      approve: false,
+      node: 'REVIEWING',
       opinion: '票据金额与明细不一致',
       version: 4,
     });

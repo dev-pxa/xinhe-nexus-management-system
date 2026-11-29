@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const url = process.env.MANUAL_APP_URL || 'http://127.0.0.1:18080';
@@ -593,10 +594,16 @@ async function addMark(locator, index) {
   }, index);
 }
 
-async function capture(
+export async function capture(
   browser,
   [key, route, prepare, notes, scenario = {}],
   mobile,
+  {
+    installFixtures = fixtures,
+    baseUrl = url,
+    version = 'v3',
+    sourceDir = rawDir,
+  } = {},
 ) {
   const filename = (mobile ? 'mobile-' : '') + key;
   const viewport = {
@@ -611,8 +618,8 @@ async function capture(
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
-    await fixtures(page, scenario);
-    await page.goto(url + route, { waitUntil: 'domcontentloaded' });
+    await installFixtures(page, scenario);
+    await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
     if (prepare) await prepare(page);
     for (const [, locate] of notes)
       await locate(page).waitFor({ state: 'visible', timeout: 5000 });
@@ -643,7 +650,7 @@ async function capture(
         element.textContent = '初始密码：已隐藏';
       });
     }
-    const raw = path.join(rawDir, filename + '.png');
+    const raw = path.join(sourceDir, filename + '.png');
     await page.screenshot({ path: raw });
     await page.evaluate(() => {
       const layer = document.createElement('div');
@@ -669,7 +676,7 @@ async function capture(
     const marked = await page.screenshot();
     const file = path.join(
       'docs/images',
-      mobile ? 'mobile-v3' : 'dom-v3',
+      mobile ? 'mobile-' + version : 'dom-' + version,
       filename + '.png',
     );
     const rail = await context.newPage({
@@ -708,35 +715,39 @@ async function capture(
   }
 }
 
-const browser = await chromium.launch();
-const manifest = [];
-const failures = [];
-const selected = new Set(process.argv.slice(2));
-try {
-  for (const dir of [rawDir, 'docs/images/dom-v3', 'docs/images/mobile-v3'])
-    await mkdir(dir, { recursive: true });
-  for (const scenario of scenarios) {
-    for (const mobile of scenario[4]?.both ? [false, true] : [false]) {
-      const key = (mobile ? 'mobile-' : '') + scenario[0];
-      if (selected.size && !selected.has(key)) continue;
-      try {
-        manifest.push(await capture(browser, scenario, mobile));
-      } catch (error) {
-        failures.push(key);
-        console.error(key, error.message);
+async function main() {
+  const browser = await chromium.launch();
+  const manifest = [];
+  const failures = [];
+  const selected = new Set(process.argv.slice(2));
+  try {
+    for (const dir of [rawDir, 'docs/images/dom-v3', 'docs/images/mobile-v3'])
+      await mkdir(dir, { recursive: true });
+    for (const scenario of scenarios) {
+      for (const mobile of scenario[4]?.both ? [false, true] : [false]) {
+        const key = (mobile ? 'mobile-' : '') + scenario[0];
+        if (selected.size && !selected.has(key)) continue;
+        try {
+          manifest.push(await capture(browser, scenario, mobile));
+        } catch (error) {
+          failures.push(key);
+          console.error(key, error.message);
+        }
       }
     }
+    const manifestPath = path.join(
+      root,
+      'docs/images/manual-session-v3-manifest.json',
+    );
+    if (!selected.size && !failures.length)
+      await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    if (failures.length) {
+      console.error('Failed:', failures.join(', '));
+      process.exitCode = 1;
+    }
+  } finally {
+    await browser.close();
   }
-  const manifestPath = path.join(
-    root,
-    'docs/images/manual-session-v3-manifest.json',
-  );
-  if (!selected.size && !failures.length)
-    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-  if (failures.length) {
-    console.error('Failed:', failures.join(', '));
-    process.exitCode = 1;
-  }
-} finally {
-  await browser.close();
 }
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

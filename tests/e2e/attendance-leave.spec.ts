@@ -1,6 +1,7 @@
 import type { Route } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import dayjs from 'dayjs';
+import { approvalFixture } from './approval-fixture';
 
 const endpoint = '/api/oa/attendance/leave-requests';
 const applications = '/oa/approval/leave-requests';
@@ -118,45 +119,18 @@ test('员工查看假日扣除、提交请假并查看两级进度', async ({ pa
 });
 
 test('审批人从单列表打开终审，确认日期后提交决定', async ({ page }) => {
-  let approved = false;
-  await page.route(`**${endpoint}?**`, (route) =>
-    data(route, [
-      {
-        ...request,
-        status: approved ? 'APPROVED' : 'PENDING_FINAL',
-      },
-    ]),
+  const state = await approvalFixture(
+    page,
+    'LEAVE',
+    { ...request, days },
+    'PENDING_FINAL',
   );
-  await page.route(`**${endpoint}/10`, (route) =>
-    data(route, {
-      ...request,
-      days,
-      canReview: !approved,
-      canWithdraw: false,
-      status: approved ? 'APPROVED' : 'PENDING_FINAL',
-      finalActedAt: approved ? '2026-11-14T12:00:00' : undefined,
-    }),
-  );
-  await page.route(`**${endpoint}/10/decision`, (route) => {
-    expect(route.request().postDataJSON()).toEqual({
-      approve: true,
-      comment: '',
-    });
-    approved = true;
-    return data(route, null);
-  });
-
   await page.goto(review);
   await expect(page.getByRole('table')).toHaveCount(1);
-  await page.getByRole('button', { name: '查看详情' }).click();
-  const detail = page.getByRole('dialog', { name: '请假申请详情' });
-  await detail.getByRole('button', { name: '驳回申请' }).click();
-  const rejection = page.getByRole('dialog', { name: '驳回请假申请' });
-  await expect(
-    rejection.getByRole('button', { name: '确认驳回' }),
-  ).toBeDisabled();
-  await rejection.getByRole('button', { name: /取\s*消/ }).click();
-  await detail.getByRole('button', { name: '通过审批' }).click();
+  await page.getByRole('button', { name: '去审核' }).click();
+  await page.getByRole('button', { name: /驳\s*回/ }).click();
+  await expect(page.getByText('请填写驳回原因')).toBeVisible();
+  await page.getByRole('button', { name: '审核通过' }).click();
   const confirmation = page.getByRole('dialog', { name: '通过请假申请' });
   await expect(
     confirmation.getByText(
@@ -164,13 +138,15 @@ test('审批人从单列表打开终审，确认日期后提交决定', async ({
     ),
   ).toBeVisible();
   await confirmation.getByRole('button', { name: '确认通过' }).click();
-  await expect(
-    detail.getByText('公司顶层管理员终审 · 周管理员 · 已通过'),
-  ).toBeVisible();
-  await expect(detail.getByRole('button', { name: '通过审批' })).toHaveCount(0);
+  await expect
+    .poll(() => state.body)
+    .toEqual({ approve: true, node: 'PENDING_FINAL', opinion: '' });
 });
 
 test('个人考勤及详情显示具体假种并保留个人假和公司假标签', async ({ page }) => {
+  await page.route('**/api/oa/attendance/rules/my-schedule?**', (r) =>
+    data(r, {}),
+  );
   const date = dayjs().format('YYYY-MM-DD');
   await page.route('**/api/oa/attendance/my?**', (route) => {
     const from = new URL(route.request().url()).searchParams.get('from');
@@ -215,7 +191,7 @@ test('个人考勤及详情显示具体假种并保留个人假和公司假标�
 });
 
 test('顶层管理员作为第一审批人时只显示一级并直接批准', async ({ page }) => {
-  let approved = false;
+  await page.route(`**${endpoint}?**`, (r) => data(r, []));
   const singleStep = {
     ...request,
     managerName: '杭州分部管理员',
@@ -224,30 +200,12 @@ test('顶层管理员作为第一审批人时只显示一级并直接批准', as
     finalReviewerName: null,
     status: 'PENDING_MANAGER',
   };
-  await page.route(`**${endpoint}?**`, (route) =>
-    data(route, [
-      { ...singleStep, status: approved ? 'APPROVED' : 'PENDING_MANAGER' },
-    ]),
+  const state = await approvalFixture(
+    page,
+    'LEAVE',
+    { ...singleStep, days },
+    'SINGLE_ADMIN',
   );
-  await page.route(`**${endpoint}/10`, (route) =>
-    data(route, {
-      ...singleStep,
-      days,
-      canReview: !approved,
-      canWithdraw: false,
-      status: approved ? 'APPROVED' : 'PENDING_MANAGER',
-      managerActedAt: approved ? '2026-11-14T12:00:00' : undefined,
-    }),
-  );
-  await page.route(`**${endpoint}/10/decision`, (route) => {
-    expect(route.request().postDataJSON()).toEqual({
-      approve: true,
-      comment: '',
-    });
-    approved = true;
-    return data(route, null);
-  });
-
   await page.route(`**${endpoint}/preview?**`, (route) =>
     data(route, {
       days: days.slice(0, 1),
@@ -266,26 +224,22 @@ test('顶层管理员作为第一审批人时只显示一级并直接批准', as
   ).toHaveCount(0);
 
   await page.goto(review);
+  await page.getByRole('button', { name: '去审核' }).click();
   await expect(
-    page.getByText('待公司顶层管理员审批', { exact: true }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: '查看详情' }).click();
-  const detail = page.getByRole('dialog', { name: '请假申请详情' });
-  await expect(
-    detail.getByText('公司顶层管理员审批 · 杭州分部管理员 · 待审批'),
+    page.getByText('公司顶层管理员审批 · 杭州分部管理员 · 待审批'),
   ).toBeVisible();
   await expect(
-    detail.getByText('公司顶层管理员终审', { exact: false }),
+    page.getByText('公司顶层管理员终审', { exact: false }),
   ).toHaveCount(0);
-  await detail.getByRole('button', { name: '通过审批' }).click();
+  await page.getByRole('button', { name: '审核通过' }).click();
   const confirmation = page.getByRole('dialog', { name: '通过请假申请' });
   await expect(
     confirmation.getByText('将更新考勤的日期', { exact: false }),
   ).toBeVisible();
   await confirmation.getByRole('button', { name: '确认通过' }).click();
-  await expect(
-    detail.getByText('公司顶层管理员审批 · 杭州分部管理员 · 已通过'),
-  ).toBeVisible();
+  await expect
+    .poll(() => state.body)
+    .toEqual({ approve: true, node: 'SINGLE_ADMIN', opinion: '' });
 });
 
 test('详情突出休息日，员工在列表确认撤回', async ({ page }) => {

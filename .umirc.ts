@@ -15,6 +15,12 @@ export default defineConfig({
     fixSiderbar: true,
   },
   routes: [
+    { path: '/crm/sales-order-approvals', redirect: '/approval-center?type=SALES', hideInMenu: true },
+    { path: '/oa/approval', redirect: '/approval-center', hideInMenu: true },
+    { path: '/oa/approval/leave-review', redirect: '/approval-center?type=LEAVE', hideInMenu: true },
+    { path: '/oa/approval/correction-review', redirect: '/approval-center?type=CORRECTION', hideInMenu: true },
+    { path: '/oa/approval/profile-change-requests', redirect: '/approval-center?type=PROFILE', hideInMenu: true },
+    { path: '/oa/approval/expense-review', redirect: '/approval-center?type=EXPENSE', hideInMenu: true },
     {
       name: '个人档案',
       path: '/account/profile',
@@ -36,6 +42,8 @@ export default defineConfig({
       path: '/dashboard',
       component: './Dashboard',
     },
+    { name: '审核中心', icon: 'AuditOutlined', path: '/approval-center', component: './ApprovalCenter/Tasks' },
+    { path: '/approval-center/:company/:account/:type/:id', component: './ApprovalCenter/Detail', hideInMenu: true },
     {
       name: 'CRM 客户销售',
       icon: 'TeamOutlined',
@@ -96,12 +104,6 @@ export default defineConfig({
           component: './CrmCustomerDetail',
           access: 'canCrmCustomers',
           hideInMenu: true,
-        },
-        {
-          name: '销售订单审核',
-          path: '/crm/sales-order-approvals',
-          component: './CrmSalesApprovals',
-          access: 'canCrmSalesOrders',
         },
         {
           name: '每日计划',
@@ -281,45 +283,9 @@ export default defineConfig({
           component: './ExpenseEdit',
           hideInMenu: true,
         },
-        {
-          name: '审批中心',
-          path: '/oa/approval',
-          routes: [
-            { path: '/oa/approval', redirect: '/oa/approval/leave-requests' },
-            {
-              name: '请假申请',
-              path: '/oa/approval/leave-requests',
-              component: './AttendanceLeave',
-            },
-            {
-              name: '请假审批',
-              path: '/oa/approval/leave-review',
-              component: './AttendanceLeave',
-            },
-            {
-              name: '补打卡申请',
-              path: '/oa/approval/correction-requests',
-              component: './ApprovalCenter/MyApplications',
-            },
-            {
-              name: '人员档案审批',
-              path: '/oa/approval/profile-change-requests',
-              component: './ApprovalCenter/ProfileChangeRequests',
-              access: 'canProfileApproval',
-            },
-            {
-              name: '补打卡审批',
-              path: '/oa/approval/correction-review',
-              component: './ApprovalCenter/PendingApplications',
-              access: 'canAttendanceCorrectionReview',
-            },
-            {
-              name: '报销审批',
-              path: '/oa/approval/expense-review',
-              component: './ExpenseApprovals',
-            },
-          ],
-        },
+        { name: '请假申请', path: '/oa/approval/leave-requests', component: './AttendanceLeave' },
+        { name: '补打卡申请', path: '/oa/approval/correction-requests', component: './ApprovalCenter/MyApplications' },
+
       ],
     },
     {

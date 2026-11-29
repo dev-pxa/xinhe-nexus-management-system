@@ -69,7 +69,7 @@ type FormValues = {
   reason: string;
 };
 
-function LeaveDays({ days }: { days: LeaveDay[] }) {
+export function LeaveDays({ days }: { days: LeaveDay[] }) {
   return (
     <ul className={styles.days}>
       {days.map((day) => {
@@ -97,7 +97,7 @@ function requestStatus(row: LeaveRequest) {
   return leaveStatusLabels[row.status] || '未知状态';
 }
 
-function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
+export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
   const managerStatus = detail.managerActedAt
     ? detail.status === 'REJECTED' && !detail.finalActedAt
       ? '已驳回'

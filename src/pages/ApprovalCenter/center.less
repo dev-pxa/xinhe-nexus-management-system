@@ -1,0 +1,63 @@
+.approval-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.approval-filters .ant-input-search {
+  width: 230px;
+}
+.approval-filters .ant-select {
+  min-width: 140px;
+}
+.approval-record {
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.approval-record p {
+  margin: 6px 0;
+}
+.approval-center .ant-pagination {
+  margin-top: 16px;
+}
+.approval-detail .ant-card {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.approval-detail .ant-descriptions-item-label {
+  white-space: nowrap;
+}
+.approval-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 767px) {
+  .approval-center .ant-card-body {
+    padding: 12px;
+  }
+  .approval-filters .ant-input-search {
+    flex: 1;
+    min-width: 160px;
+  }
+  .approval-filters .ant-picker-range {
+    max-width: 100%;
+  }
+  .approval-detail {
+    padding-bottom: 76px;
+  }
+  .approval-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: white;
+    z-index: 5;
+    border-top: 1px solid #eee;
+  }
+  .approval-actions button {
+    flex: 1;
+  }
+}
