@@ -51,7 +51,6 @@ test('公开入职表单允许教育背景为空并提交锁定', async ({ page 
   await page.locator('#emergencyContactName').fill('李四');
   await page.locator('#emergencyContactRelation').fill('父亲');
   await page.locator('#emergencyContactPhone').fill('13900139000');
-  await page.getByLabel('登录用户名').fill('zhangsan');
   await page.getByLabel('登录密码').fill('Abc123!');
   await page.getByLabel('确认密码').fill('Abc123!');
   await page.getByRole('button', { name: '确认提交并锁定' }).click();
@@ -96,7 +95,6 @@ test('教育背景填写后按开始月份自动排序且不出现拖拽控件',
   await page.getByRole('button', { name: '新增教育背景' }).click();
   await page.locator('.ant-picker').nth(0).click();
   await page.keyboard.press('Escape');
-  await page.getByLabel('登录用户名').fill('lisi');
   await page.getByLabel('登录密码').fill('Abc123!');
   await page.getByLabel('确认密码').fill('Abc123!');
   await expect(page.getByText('系统会按开始时间自动排序')).toBeVisible();
@@ -151,7 +149,6 @@ test('密码为空时显示校验提示且不提交接口', async ({ page }) => 
   await page.locator('#emergencyContactName').fill('李四');
   await page.locator('#emergencyContactRelation').fill('父亲');
   await page.locator('#emergencyContactPhone').fill('13900139000');
-  await page.getByLabel('登录用户名').fill('wangwu');
   await page.getByRole('button', { name: '确认提交并锁定' }).click();
   await expect(page.getByText('请输入登录密码')).toBeVisible();
   expect(submitCalled).toBeFalsy();
@@ -204,7 +201,6 @@ test('证件号和手机号格式不正确时阻止提交', async ({ page }) => 
   await page.locator('#emergencyContactName').fill('李四');
   await page.locator('#emergencyContactRelation').fill('父亲');
   await page.locator('#emergencyContactPhone').fill('13900139000');
-  await page.getByLabel('登录用户名').fill('zhaoliu');
   await page.getByLabel('登录密码').fill('Abc123!');
   await page.getByLabel('确认密码').fill('Abc123!');
   await page.getByRole('button', { name: '确认提交并锁定' }).click();
@@ -382,7 +378,7 @@ test('公司管理员从人员档案列表操作确认删除并刷新列表', as
       },
     }),
   );
-  await page.route('**/api/system/orgs**', (route) =>
+  await page.route('**/api/system/org-units/tree**', (route) =>
     route.fulfill({ json: { code: 0, data: [] } }),
   );
   await page.route('**/api/hr/onboarding/invitations', (route) =>

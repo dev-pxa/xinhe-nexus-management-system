@@ -1,0 +1,194 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  color: #172d45;
+  background: #f8fafc;
+  border: 1px solid #e3ebf3;
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: #b5d3ef;
+    background: #edf5ff;
+  }
+}
+
+.avatar {
+  flex: none;
+  color: #1766aa;
+  font-weight: 600;
+  background: #e6f0fb;
+}
+
+.identity {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.35;
+
+  strong,
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  span {
+    color: #536981;
+    font-size: 12px;
+  }
+}
+
+.chevron {
+  margin-left: auto;
+  color: #5b7692;
+  font-size: 11px;
+  transform: rotate(-90deg);
+}
+
+.popover :global(.ant-popover-inner) {
+  padding: 7px;
+  border: 1px solid #e4edf6;
+  border-radius: 12px;
+}
+
+.menu {
+  display: grid;
+  width: 286px;
+  max-width: 100%;
+
+  > :global(.ant-btn) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 40px;
+    padding-inline: 10px;
+  }
+}
+
+.divider {
+  height: 1px;
+  margin: 4px 8px;
+  background: #eaf0f5;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 3px 5px;
+}
+
+.companyList {
+  display: grid;
+  gap: 4px;
+  max-height: 44vh;
+  overflow: auto;
+}
+
+.company {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 47px;
+  padding: 8px 10px;
+  color: #1b3754;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover,
+  &:disabled {
+    background: #edf5ff;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  strong {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: #536981;
+    font-size: 12px;
+  }
+}
+
+.companyName {
+  display: grid;
+  min-width: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  color: #536981;
+}
+
+.hint {
+  color: #536981;
+}
+
+:global(.ant-pro-sider-actions) .trigger {
+  width: calc(100% - 8px);
+  margin-inline: 4px;
+}
+
+:global(.ant-pro-sider-collapsed) .trigger {
+  justify-content: center;
+  padding: 4px;
+
+  .identity,
+  .chevron {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  :global(.ant-pro-global-header .ant-pro-global-header-header-actions-avatar) {
+    padding-inline: 0;
+  }
+
+  .trigger {
+    gap: 7px;
+    min-height: 44px;
+    max-width: min(240px, calc(100vw - 80px));
+    padding: 3px 8px;
+  }
+
+  .identity {
+    line-height: 1.25;
+  }
+
+  .mobileSheet :global(.ant-drawer-body) {
+    padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .menu {
+    width: 100%;
+
+    > :global(.ant-btn) {
+      min-height: 46px;
+    }
+  }
+}

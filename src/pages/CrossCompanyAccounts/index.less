@@ -1,0 +1,113 @@
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) auto;
+  align-items: end;
+  justify-content: start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  :global(.ant-form-item) {
+    margin-bottom: 0;
+  }
+}
+
+.summary,
+.identity,
+.actions,
+.editorActions,
+.cardTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary {
+  justify-content: space-between;
+  margin-block: 20px;
+}
+
+.editor {
+  max-width: 680px;
+}
+
+.editorActions {
+  justify-content: flex-end;
+}
+
+.loading {
+  padding: 28px;
+  text-align: center;
+}
+
+.mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .page {
+    :global(.ant-pro-page-container-children-container) {
+      padding-inline: 12px;
+    }
+
+    :global(.ant-card-body) {
+      padding: 16px;
+    }
+  }
+
+  .search,
+  .actions,
+  .editorActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .editorActions {
+    :global(.ant-btn-primary) {
+      grid-row: 1;
+    }
+  }
+
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .companyCard {
+    padding: 12px;
+    border: 1px solid #e7edf5;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .cardTitle {
+    justify-content: space-between;
+
+    :global(.ant-tag) {
+      margin-inline-end: 0;
+    }
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 10px 0 0;
+
+    dt {
+      color: #596579;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}

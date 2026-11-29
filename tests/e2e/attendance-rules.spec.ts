@@ -24,9 +24,9 @@ const gotoRulePage = async (page: import('@playwright/test').Page, url: string) 
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/login');
-  await page.getByPlaceholder('用户名或手机号').fill('admin');
+  await page.getByPlaceholder('手机号或账号').fill('admin');
   await page.getByPlaceholder('密码').fill('admin');
-  await page.getByRole('button', { name: '登 录' }).click();
+  await page.getByRole('button', { name: '登录', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 });
 

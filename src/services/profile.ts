@@ -8,7 +8,7 @@ const tenantOptions = () => ({
   headers: { 'X-Tenant-Id': String(getAuthenticatedUser()?.companyId || '') },
 });
 
-export const getMyProfile = () => request<API.ApiResponse<ManagementAPI.EmployeeProfile>>('/api/hr/profiles/me', tenantOptions());
+export const getMyProfile = () => request<API.ApiResponse<ManagementAPI.EmployeeProfile>>('/api/hr/profiles/me', { ...tenantOptions(), skipErrorHandler: true });
 export const updateMyBasicProfile = (data: { displayName: string; phone?: string; email?: string }) => request<API.ApiResponse<ManagementAPI.EmployeeProfile>>('/api/hr/profiles/me/basic', { method: 'PUT', data, ...tenantOptions() });
 export const submitProfileChange = (data: ProfileChange) => request<API.ApiResponse<{ id: number; status: string }>>('/api/hr/profiles/me/change-requests', { method: 'POST', data, ...tenantOptions() });
 export const listMyProfileChanges = () => request<API.ApiResponse<ManagementAPI.ProfileChangeRequest[]>>('/api/hr/profiles/me/change-requests', tenantOptions());

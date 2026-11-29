@@ -474,7 +474,7 @@ export default function PermissionConfigPage() {
           id: user.id,
           title: user.displayName,
           description: `${user.positionName || '未分配岗位'} · ${
-            user.username
+            user.phone || '未登记手机号'
           }`,
         }))
       : positions.map((position) => ({

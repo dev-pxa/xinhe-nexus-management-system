@@ -3,6 +3,7 @@ import {
   listCompanies,
   updateCompany,
 } from '@/services/management';
+import { userPhoneRule } from '@/utils/userPhone';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
@@ -56,6 +57,9 @@ export default function CompanyPage() {
             <div>
               <p>公司编号：{String(account.companyCode)}</p>
               <p>管理员账号：{String(account.administratorUsername)}</p>
+              {Boolean(account.administratorPhone) && (
+                <p>登录手机号：{String(account.administratorPhone)}</p>
+              )}
               <p>初始密码：{String(account.initialPassword)}</p>
               <p>初始密码仅在这里展示，请妥善保存并及时修改。</p>
             </div>
@@ -194,9 +198,17 @@ export default function CompanyPage() {
         destroyOnClose
       >
         <Form form={form} layout="vertical" preserve={false}>
-          {editing && (
+          {editing ? (
             <Form.Item label="公司编号">
               <Input value={editing.companyCode} disabled />
+            </Form.Item>
+          ) : (
+            <Form.Item
+              name="administratorPhone"
+              label="管理员手机号"
+              rules={[userPhoneRule]}
+            >
+              <Input maxLength={11} />
             </Form.Item>
           )}
           <Form.Item

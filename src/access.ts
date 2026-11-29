@@ -11,7 +11,7 @@ export default function access(
     isPlatformAdmin: roles.includes('PLATFORM_ADMIN'),
     canEmployeeProfiles:
       Boolean(initialState?.currentUser?.companyId) && roles.includes('COMPANY_ADMIN'),
-    canPersonalProfile: Boolean(initialState?.currentUser?.companyId),
+    canPersonalProfile: Boolean(initialState?.currentUser),
     canCrm:
       companyUser &&
       (companyAdmin ||

@@ -1,17 +1,32 @@
 import { request } from '@umijs/max';
 
 export type LoginParams = {
-  username: string;
+  identifier: string;
   password: string;
   remember?: boolean;
 };
 
-export async function login(params: LoginParams) {
-  return request<API.ApiResponse<API.UserInfo>>('/api/auth/login', {
+export type LoginSelection = {
+  ticket: string;
+  companies: { accountId: number; companyName: string | null }[];
+};
+
+export async function selectLoginCompany(ticket: string, accountId: number) {
+  return request<API.ApiResponse<API.UserInfo>>('/api/auth/login/company', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: params,
+    data: { ticket, accountId },
   });
+}
+
+export async function login(params: LoginParams) {
+  return request<API.ApiResponse<API.UserInfo | LoginSelection>>(
+    '/api/auth/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: params,
+    },
+  );
 }
 
 export async function getCurrentUser() {
@@ -53,3 +68,19 @@ export async function changePassword(data: {
     data,
   });
 }
+
+export type SwitchAccount = {
+  accountId: number;
+  companyId: number | null;
+  companyName: string;
+  positionName?: string;
+};
+
+export const listSwitchAccounts = () =>
+  request<API.ApiResponse<SwitchAccount[]>>('/api/auth/switch-accounts');
+
+export const switchAccount = (accountId: number, companyId: number) =>
+  request<API.ApiResponse<API.UserInfo>>('/api/auth/switch-account', {
+    method: 'POST',
+    data: { accountId, companyId },
+  });

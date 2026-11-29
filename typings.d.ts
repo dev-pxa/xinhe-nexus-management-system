@@ -13,9 +13,9 @@ declare namespace API {
   };
 
   type PersonalProfile = {
-    username: string;
     displayName: string;
     phone?: string;
+    phoneLocked?: boolean;
     email?: string;
   };
 
@@ -77,9 +77,9 @@ declare namespace ManagementAPI {
 
   type User = {
     id: number;
-    username: string;
     displayName: string;
     phone?: string;
+    phoneLocked?: boolean;
     email?: string;
     status: string;
     mustChangePassword: boolean;
@@ -109,10 +109,10 @@ declare namespace ManagementAPI {
   type EmployeeProfile = {
     id: number;
     candidateName: string;
-    username: string;
     departmentName: string;
     positionName: string;
     phone?: string;
+    phoneLocked?: boolean;
     email?: string;
     gender?: string;
     birthDate?: string;
@@ -344,4 +344,9 @@ declare namespace ManagementAPI {
 declare module '*.less' {
   const styles: Record<string, string>;
   export default styles;
+}
+
+declare module '*.png' {
+  const src: string;
+  export default src;
 }

@@ -15,6 +15,13 @@ export default defineConfig({
     fixSiderbar: true,
   },
   routes: [
+    {
+      name: '个人档案',
+      path: '/account/profile',
+      component: './PersonalProfile',
+      hideInMenu: true,
+      access: 'canPersonalProfile',
+    },
     { path: '/login', component: './Login', layout: false },
     {
       path: '/onboarding/:token',
@@ -340,6 +347,19 @@ export default defineConfig({
         },
         { name: '用户管理', path: '/system/users', component: './User' },
         {
+          name: '跨公司账号',
+          path: '/system/cross-company-accounts',
+          component: './CrossCompanyAccounts',
+          access: 'isPlatformAdmin',
+        },
+        {
+          name: '添加任职公司',
+          path: '/system/cross-company-accounts/new',
+          component: './CrossCompanyAccounts/Create',
+          access: 'isPlatformAdmin',
+          hideInMenu: true,
+        },
+        {
           name: '人员档案',
           path: '/system/employees',
           component: './Employee',
@@ -350,7 +370,7 @@ export default defineConfig({
   ],
   proxy: {
     '/api': {
-      target: 'http://127.0.0.1:18081',
+      target: process.env.XINHE_API_PROXY_TARGET || 'http://127.0.0.1:18081',
       changeOrigin: true,
     },
   },

@@ -404,3 +404,47 @@ export const getMyAttendanceSchedule = (date: string) =>
   request<API.ApiResponse<ManagementAPI.AttendanceSchedule>>(
     '/api/oa/attendance/rules/my-schedule', { params: { date }, skipErrorHandler: true },
   );
+
+export type CrossCompanyAccount = {
+  userId: number;
+  companyId: number;
+  displayName: string;
+  phone: string;
+  companyName: string;
+  companyStatus: string;
+  status: string;
+  departmentName?: string;
+  positionName?: string;
+  profileId?: number | null;
+};
+
+const crossCompanyPath = '/api/system/users/cross-company';
+
+export const lookupCrossCompanyAccounts = (phone: string) =>
+  request<API.ApiResponse<CrossCompanyAccount[]>>(crossCompanyPath, {
+    params: { phone },
+  });
+
+export const createCrossCompanyAccount = (data: {
+  phone: string;
+  sourceUserId: number;
+  sourceCompanyId: number;
+  sourceProfileId?: number | null;
+  companyId: number;
+  positionId?: number;
+  companyAdmin: boolean;
+}) =>
+  request<API.ApiResponse<{ id: number; profileCopied: boolean }>>(crossCompanyPath, {
+    method: 'POST',
+    data,
+  });
+
+export const changeCrossCompanyPhone = (data: {
+  phone: string;
+  sourceUserId: number;
+  newPhone: string;
+}) =>
+  request<API.ApiResponse<null>>(`${crossCompanyPath}/phone`, {
+    method: 'PUT',
+    data,
+  });

@@ -157,7 +157,7 @@ export default function AllAttendancePage() {
       dataIndex: 'displayName',
       key: 'displayName',
       render: (value: string, row: ManagementAPI.AttendanceSummary) =>
-        `${value || '-'}（${row.username || '-'}）`,
+        value || '-',
     },
     {
       title: '组织',
@@ -301,13 +301,13 @@ export default function AllAttendancePage() {
             value={selectedUser}
             onChange={setSelectedUser}
             options={users.map((item) => ({
-              label: `${item.displayName}（${item.username}）`,
+              label: `${item.displayName}`,
               value: item.id,
             }))}
           />
           <Input.Search
             allowClear
-            placeholder="姓名或用户名"
+            placeholder="姓名或手机号"
             style={{ width: 220 }}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
@@ -361,7 +361,6 @@ export default function AllAttendancePage() {
                             {row.displayName || '-'}
                           </div>
                           <div className={styles.recordMeta}>
-                            {row.username || '-'} ·{' '}
                             {row.orgName || '未分配组织'}
                           </div>
                         </div>
@@ -474,7 +473,7 @@ export default function AllAttendancePage() {
               showSearch
               optionFilterProp="label"
               options={users.map((item) => ({
-                label: `${item.displayName}（${item.username}）`,
+                label: `${item.displayName}`,
                 value: item.id,
               }))}
             />

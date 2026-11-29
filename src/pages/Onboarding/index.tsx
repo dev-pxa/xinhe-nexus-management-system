@@ -334,19 +334,6 @@ export default function OnboardingPage() {
         </Form.Item>
         <Card size="small" title="账号设置">
           <Form.Item
-            name="username"
-            label="登录用户名"
-            rules={[
-              { required: true, message: '请输入用户名' },
-              {
-                pattern: /^[A-Za-z][A-Za-z0-9_.-]{2,63}$/,
-                message: '须以字母开头，长度为3-64位',
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
             name="password"
             label="登录密码"
             rules={[

@@ -66,7 +66,7 @@ export default function AttendanceRules(){
         </Space>}>
           <Alert className={styles.personalHint} showIcon type="info" message="过去时间按每满 7 天已休 1 天自动折算，不要求补录；当前只需配置剩余天数。"/>
           <Space wrap className={styles.personalTools}>
-            <Select aria-label="选择员工" showSearch optionFilterProp="label" value={userId} onChange={id=>{setUserId(id);updateUrl('personal',id)}} options={users.map(u=>({value:u.id,label:`${u.name}（${u.username}） · 未来${u.holidayCount}/${u.requiredPersonalHolidayCount??rule?.requiredPersonalHolidayCount??'-'}天${u.conflictCount?` · ${u.conflictCount}项冲突`:''}`}))} style={{minWidth:260}}/>
+            <Select aria-label="选择员工" showSearch optionFilterProp="label" value={userId} onChange={id=>{setUserId(id);updateUrl('personal',id)}} options={users.map(u=>({value:u.id,label:`${u.name} · 未来${u.holidayCount}/${u.requiredPersonalHolidayCount??rule?.requiredPersonalHolidayCount??'-'}天${u.conflictCount?` · ${u.conflictCount}项冲突`:''}`}))} style={{minWidth:260}}/>
             <Typography.Text type="secondary">批量操作只修改未来日期；冻结日期保持不变</Typography.Text>
             <div className={styles.batchActions}>
               <Button onClick={()=>openBatch('add')}>批量添加</Button>

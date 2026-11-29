@@ -1,0 +1,372 @@
+[
+  {
+    "name": "system-login",
+    "file": "docs/images/dom-v3/system-login.png",
+    "raw": "docs/images/dom-source-v3/system-login.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "在同一个输入框填写手机号或保留的管理员账号",
+      "填写账号密码",
+      "点击登录"
+    ]
+  },
+  {
+    "name": "mobile-system-login",
+    "file": "docs/images/mobile-v3/mobile-system-login.png",
+    "raw": "docs/images/dom-source-v3/mobile-system-login.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "在同一个输入框填写手机号或保留的管理员账号",
+      "填写账号密码",
+      "点击登录"
+    ]
+  },
+  {
+    "name": "login-company-choice",
+    "file": "docs/images/dom-v3/login-company-choice.png",
+    "raw": "docs/images/dom-source-v3/login-company-choice.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "点击要进入的公司",
+      "需要重新输入账号时返回登录"
+    ]
+  },
+  {
+    "name": "mobile-login-company-choice",
+    "file": "docs/images/mobile-v3/mobile-login-company-choice.png",
+    "raw": "docs/images/dom-source-v3/mobile-login-company-choice.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "点击要进入的公司",
+      "需要重新输入账号时返回登录"
+    ]
+  },
+  {
+    "name": "account-menu",
+    "file": "docs/images/dom-v3/account-menu.png",
+    "raw": "docs/images/dom-source-v3/account-menu.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "前往个人档案查看或修改资料",
+      "打开独立的更改密码表单",
+      "查看可切换的账号",
+      "结束当前登录"
+    ]
+  },
+  {
+    "name": "mobile-account-menu",
+    "file": "docs/images/mobile-v3/mobile-account-menu.png",
+    "raw": "docs/images/dom-source-v3/mobile-account-menu.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "前往个人档案查看或修改资料",
+      "打开独立的更改密码表单",
+      "查看可切换的账号",
+      "结束当前登录"
+    ]
+  },
+  {
+    "name": "account-switch",
+    "file": "docs/images/dom-v3/account-switch.png",
+    "raw": "docs/images/dom-source-v3/account-switch.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "当前账号在列表中标明且不可重复进入",
+      "选中可进入的公司账号",
+      "登录另一个账号时返回登录页"
+    ]
+  },
+  {
+    "name": "mobile-account-switch",
+    "file": "docs/images/mobile-v3/mobile-account-switch.png",
+    "raw": "docs/images/dom-source-v3/mobile-account-switch.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "当前账号在列表中标明且不可重复进入",
+      "选中可进入的公司账号",
+      "登录另一个账号时返回登录页"
+    ]
+  },
+  {
+    "name": "oa-personal-profile",
+    "file": "docs/images/dom-v3/oa-personal-profile.png",
+    "raw": "docs/images/dom-source-v3/oa-personal-profile.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "修改姓名或邮箱等基础信息",
+      "已关联的登录手机号按提示联系平台管理员修改",
+      "点击保存基础信息"
+    ]
+  },
+  {
+    "name": "mobile-oa-personal-profile",
+    "file": "docs/images/mobile-v3/mobile-oa-personal-profile.png",
+    "raw": "docs/images/dom-source-v3/mobile-oa-personal-profile.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "修改姓名或邮箱等基础信息",
+      "已关联的登录手机号按提示联系平台管理员修改",
+      "点击保存基础信息"
+    ]
+  },
+  {
+    "name": "account-password",
+    "file": "docs/images/dom-v3/account-password.png",
+    "raw": "docs/images/dom-source-v3/account-password.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "填写当前密码和新密码",
+      "再次输入新密码",
+      "保存后使用新密码重新登录"
+    ]
+  },
+  {
+    "name": "account-switch-unsaved",
+    "file": "docs/images/dom-v3/account-switch-unsaved.png",
+    "raw": "docs/images/dom-source-v3/account-switch-unsaved.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "返回保留当前编辑",
+      "确认丢弃未保存内容后切换"
+    ]
+  },
+  {
+    "name": "cross-company-accounts",
+    "file": "docs/images/dom-v3/cross-company-accounts.png",
+    "raw": "docs/images/dom-source-v3/cross-company-accounts.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "输入完整手机号并查询",
+      "核对查询到的任职公司和档案状态",
+      "进入添加任职公司的独立页面"
+    ]
+  },
+  {
+    "name": "mobile-cross-company-accounts",
+    "file": "docs/images/mobile-v3/mobile-cross-company-accounts.png",
+    "raw": "docs/images/dom-source-v3/mobile-cross-company-accounts.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "输入完整手机号并查询",
+      "核对查询到的任职公司和档案状态",
+      "进入添加任职公司的独立页面"
+    ]
+  },
+  {
+    "name": "cross-company-add",
+    "file": "docs/images/dom-v3/cross-company-add.png",
+    "raw": "docs/images/dom-source-v3/cross-company-add.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "选择目标公司",
+      "选择来源账号与档案",
+      "选择目标公司的岗位",
+      "核对后创建账号"
+    ]
+  },
+  {
+    "name": "mobile-cross-company-add",
+    "file": "docs/images/mobile-v3/mobile-cross-company-add.png",
+    "raw": "docs/images/dom-source-v3/mobile-cross-company-add.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "选择目标公司",
+      "选择来源账号与档案",
+      "选择目标公司的岗位",
+      "核对后创建账号"
+    ]
+  },
+  {
+    "name": "cross-company-added",
+    "file": "docs/images/dom-v3/cross-company-added.png",
+    "raw": "docs/images/dom-source-v3/cross-company-added.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "列表新增目标公司账号",
+      "按需进入更换登录手机号"
+    ]
+  },
+  {
+    "name": "cross-company-phone",
+    "file": "docs/images/dom-v3/cross-company-phone.png",
+    "raw": "docs/images/dom-source-v3/cross-company-phone.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对更换手机号的影响",
+      "输入全系统未占用的新号码"
+    ]
+  },
+  {
+    "name": "company-create",
+    "file": "docs/images/dom-v3/company-create.png",
+    "raw": "docs/images/dom-source-v3/company-create.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "填写公司名称",
+      "可选填管理员手机号"
+    ]
+  },
+  {
+    "name": "company-create-success",
+    "file": "docs/images/dom-v3/company-create-success.png",
+    "raw": "docs/images/dom-source-v3/company-create-success.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对系统生成的管理员账号",
+      "核对可选的登录手机号",
+      "初始密码仅在成功提示中展示"
+    ]
+  },
+  {
+    "name": "system-users",
+    "file": "docs/images/dom-v3/system-users.png",
+    "raw": "docs/images/dom-source-v3/system-users.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "按姓名或手机号核对用户",
+      "进入新建用户"
+    ]
+  },
+  {
+    "name": "system-user-new",
+    "file": "docs/images/dom-v3/system-user-new.png",
+    "raw": "docs/images/dom-source-v3/system-user-new.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "填写用户姓名",
+      "填写未占用的手机号",
+      "选择用户的岗位"
+    ]
+  },
+  {
+    "name": "phone-duplicate",
+    "file": "docs/images/dom-v3/phone-duplicate.png",
+    "raw": "docs/images/dom-source-v3/phone-duplicate.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "重号时按提示联系平台管理员处理跨公司开户",
+      "核对填写的手机号"
+    ]
+  },
+  {
+    "name": "employee-onboarding",
+    "file": "docs/images/dom-v3/employee-onboarding.png",
+    "raw": "docs/images/dom-source-v3/employee-onboarding.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "登记有效手机号作为登录账号",
+      "设置登录密码和确认密码"
+    ]
+  },
+  {
+    "name": "employee-profile",
+    "file": "docs/images/dom-v3/employee-profile.png",
+    "raw": "docs/images/dom-source-v3/employee-profile.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对员工姓名和目标公司的岗位",
+      "确认档案里的联系方式"
+    ]
+  },
+  {
+    "name": "all-attendance",
+    "file": "docs/images/dom-v3/all-attendance.png",
+    "raw": "docs/images/dom-source-v3/all-attendance.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "按姓名或手机号搜索",
+      "核对考勤员工和组织"
+    ]
+  },
+  {
+    "name": "manual-user-permissions",
+    "file": "docs/images/dom-v3/manual-user-permissions.png",
+    "raw": "docs/images/dom-source-v3/manual-user-permissions.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "进入用户权限配置",
+      "核对用户姓名所在的条目"
+    ]
+  }
+]

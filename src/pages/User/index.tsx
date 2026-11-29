@@ -1,4 +1,3 @@
-import { userPhoneRule } from '@/utils/userPhone';
 import {
   createUser,
   deleteUser,
@@ -11,6 +10,7 @@ import {
   updateUser,
 } from '@/services/management';
 import { PASSWORD_REQUIREMENT, validatePassword } from '@/utils/password';
+import { userPhoneRule } from '@/utils/userPhone';
 import { KeyOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
@@ -97,7 +97,6 @@ export default function UserPage() {
   };
 
   const columns: ProColumns<ManagementAPI.User>[] = [
-    { title: '用户名', dataIndex: 'username', copyable: true },
     { title: '用户姓名', dataIndex: 'displayName' },
     ...(platform
       ? [
@@ -249,7 +248,6 @@ export default function UserPage() {
               <div className={styles.cardTitleRow}>
                 <div>
                   <div className={styles.cardTitle}>{user.displayName}</div>
-                  <div className={styles.cardSubtitle}>{user.username}</div>
                 </div>
                 <Tag color={user.status === 'ENABLED' ? 'success' : 'default'}>
                   {user.status === 'ENABLED' ? '启用' : '停用'}
@@ -346,13 +344,7 @@ export default function UserPage() {
               style={{ marginBottom: 16 }}
             />
           )}
-          <Form.Item
-            name="username"
-            label="用户名"
-            rules={[{ required: true }]}
-          >
-            <Input disabled={Boolean(editing)} maxLength={64} />
-          </Form.Item>
+
           <Form.Item
             name="displayName"
             label="用户姓名"
@@ -368,11 +360,19 @@ export default function UserPage() {
             <Form.Item
               name="phone"
               label="手机号"
-              rules={
-                [userPhoneRule, ...(!editing ? [{ required: true, message: '请输入手机号' }] : [])]
+              extra={
+                editing?.phoneLocked
+                  ? '跨公司账号的登录手机号请联系平台管理员修改'
+                  : undefined
               }
+              rules={[
+                userPhoneRule,
+                ...(!editing
+                  ? [{ required: true, message: '请输入手机号' }]
+                  : []),
+              ]}
             >
-              <Input maxLength={32} />
+              <Input maxLength={32} readOnly={editing?.phoneLocked} />
             </Form.Item>
             <Form.Item name="email" label="邮箱" rules={[{ type: 'email' }]}>
               <Input maxLength={128} />

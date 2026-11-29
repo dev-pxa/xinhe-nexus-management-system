@@ -1,14 +1,15 @@
-import PersonalProfile from '@/components/PersonalProfile';
-import { getCurrentUser, logout } from '@/services/auth';
+import AccountMenu from '@/components/AccountMenu';
+import { watchAccountDrafts } from '@/services/accountDrafts';
+import { getCurrentUser } from '@/services/auth';
 import {
   getAuthenticatedUser,
   setAuthenticatedUser,
 } from '@/services/authState';
-import { BookOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
-import type { RequestConfig } from '@umijs/max';
+import { BookOutlined } from '@ant-design/icons';
+import type { RequestConfig, RequestInterceptorAxios } from '@umijs/max';
 import { history, useModel } from '@umijs/max';
-import { Avatar, message, Space, Watermark } from 'antd';
-import type { ReactNode } from 'react';
+import { message, Watermark } from 'antd';
+import { type ReactNode, useEffect } from 'react';
 
 let appReady = false;
 let redirectingToLogin = false;
@@ -78,6 +79,7 @@ function handleUnauthorized() {
 
 function CurrentUserWatermark({ children }: { children: ReactNode }) {
   const { initialState } = useModel('@@initialState');
+  useEffect(() => watchAccountDrafts(), []);
   return (
     <Watermark
       content={`${initialState?.currentUser?.companyName || '平台管理'}-${
@@ -92,6 +94,18 @@ function CurrentUserWatermark({ children }: { children: ReactNode }) {
 
 export const request: RequestConfig = {
   timeout: 30000,
+  requestInterceptors: [
+    ((config) => {
+      const user = getAuthenticatedUser();
+      if (user && config.url?.startsWith('/api/')) {
+        config.headers = {
+          ...config.headers,
+          'X-Xinhe-Account': `${user.id}:${user.companyId || 0}`,
+        };
+      }
+      return config;
+    }) as RequestInterceptorAxios,
+  ],
   responseInterceptors: [
     (response) => {
       const data = response.data as API.ApiResponse<unknown> | undefined;
@@ -163,30 +177,11 @@ export const layout = ({
       colorBgPageContainer: '#ffffff',
     },
   },
-  avatarProps: {
-    src: <Avatar>管</Avatar>,
-    title: initialState?.currentUser?.name || '用户',
-    render: (_: unknown, avatar: ReactNode) => (
-      <PersonalProfile trigger={avatar} />
-    ),
-  },
-  actionsRender: () => [
-    <Space
-      key="logout"
-      onClick={async () => {
-        try {
-          await logout();
-        } finally {
-          setAuthenticatedUser(undefined);
-          history.replace('/login');
-        }
-      }}
-      style={{ cursor: 'pointer' }}
-    >
-      <UserOutlined />
-      <LogoutOutlined />
-    </Space>,
-  ],
+  avatarProps: initialState?.currentUser
+    ? {
+        render: () => <AccountMenu user={initialState.currentUser!} />,
+      }
+    : (false as const),
   childrenRender: (children: ReactNode) => (
     <CurrentUserWatermark>{children}</CurrentUserWatermark>
   ),

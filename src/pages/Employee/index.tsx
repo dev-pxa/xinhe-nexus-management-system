@@ -568,9 +568,6 @@ export default function EmployeePage() {
             <Descriptions.Item label="姓名">
               <CopyValue value={profile.candidateName} label="姓名" />
             </Descriptions.Item>
-            <Descriptions.Item label="用户名">
-              <CopyValue value={profile.username} label="用户名" />
-            </Descriptions.Item>
             <Descriptions.Item label="部门">
               <CopyValue value={profile.departmentName} label="部门" />
             </Descriptions.Item>
