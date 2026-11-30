@@ -5,10 +5,16 @@ import {
   getAuthenticatedUser,
   setAuthenticatedUser,
 } from '@/services/authState';
+import {
+  beginFeishu,
+  completeFeishuLanding,
+  inFeishu,
+  takeFeishuLanding,
+} from '@/services/feishu';
 import { BookOutlined } from '@ant-design/icons';
 import type { RequestConfig, RequestInterceptorAxios } from '@umijs/max';
 import { history, useModel } from '@umijs/max';
-import { message, Watermark } from 'antd';
+import { Button, message, Result, Watermark } from 'antd';
 import { type ReactNode, useEffect } from 'react';
 
 let appReady = false;
@@ -35,15 +41,47 @@ export async function getInitialState(): Promise<{
     appReady = true;
     return {};
   }
+  if (
+    location.pathname === '/login' &&
+    [...new URLSearchParams(location.search).keys()].some((k) =>
+      k.startsWith('feishu'),
+    )
+  ) {
+    appReady = true;
+    return {};
+  }
+  const landing = inFeishu() ? takeFeishuLanding() : undefined;
+  if (inFeishu() && !landing && location.pathname !== '/login') {
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    beginFeishu(undefined, navigation?.type === 'reload');
+    return new Promise(() => {});
+  }
   try {
     const response = await getCurrentUser();
-    if (response.code === 0 && response.data) {
+    if (
+      response.code === 0 &&
+      response.data &&
+      (!landing ||
+        (response.data.id === landing.accountId &&
+          (response.data.companyId ?? null) === landing.companyId))
+    ) {
+      if (landing) completeFeishuLanding();
       setAuthenticatedUser(response.data);
       appReady = true;
       return { currentUser: response.data };
     }
   } catch {
     // 未登录、会话过期或后端暂不可用时统一进入登录页。
+  }
+  if (landing) {
+    // A missing session cookie must not create an endless OAuth redirect loop.
+    location.replace(
+      '/login?feishuError=' +
+        encodeURIComponent('登录状态未能恢复，请重新验证'),
+    );
+    return new Promise(() => {});
   }
   setAuthenticatedUser(undefined);
   appReady = true;
@@ -63,7 +101,8 @@ export function onRouteChange({
     return;
   }
   if (appReady && !getAuthenticatedUser()) {
-    history.replace('/login');
+    if (inFeishu()) beginFeishu();
+    else history.replace('/login');
   }
 }
 
@@ -74,12 +113,20 @@ function handleUnauthorized() {
   }
   redirectingToLogin = true;
   message.warning('登录已过期，请重新登录');
-  history.replace('/login');
+  if (inFeishu()) beginFeishu();
+  else history.replace('/login');
 }
 
 function CurrentUserWatermark({ children }: { children: ReactNode }) {
   const { initialState } = useModel('@@initialState');
   useEffect(() => watchAccountDrafts(), []);
+  useEffect(() => {
+    const onRestore = (event: PageTransitionEvent) => {
+      if (event.persisted && inFeishu()) beginFeishu();
+    };
+    window.addEventListener('pageshow', onRestore);
+    return () => window.removeEventListener('pageshow', onRestore);
+  }, []);
   return (
     <Watermark
       content={`${initialState?.currentUser?.companyName || '平台管理'}-${
@@ -113,6 +160,7 @@ export const request: RequestConfig = {
         isPublicOnboardingUrl() ||
         isPublicOnboardingPath(history.location.pathname);
       if (
+        appReady &&
         data?.code === 401 &&
         history.location.pathname !== '/login' &&
         !publicOnboarding
@@ -129,7 +177,21 @@ export const request: RequestConfig = {
         !isPublicOnboardingUrl() &&
         !isPublicOnboardingPath(history.location.pathname)
       ) {
-        handleUnauthorized();
+        if (appReady) handleUnauthorized();
+        return;
+      }
+      if (
+        error?.response?.status === 403 &&
+        inFeishu() &&
+        history.location.pathname !== '/login'
+      ) {
+        message.error(
+          <span>
+            当前公司无权执行此操作。
+            <button onClick={() => beginFeishu()}>重新选择公司</button>
+          </span>,
+          8,
+        );
         return;
       }
       message.error(error?.response?.data?.message || '请求失败，请稍后重试');
@@ -142,6 +204,13 @@ export const layout = ({
 }: {
   initialState?: { currentUser?: API.UserInfo };
 }) => ({
+  unAccessible: inFeishu() ? (
+    <Result
+      status="403"
+      title="当前公司无法访问此页面"
+      extra={<Button onClick={() => beginFeishu()}>重新选择公司</Button>}
+    />
+  ) : undefined,
   links: [
     <a
       className="manual-sider-link"

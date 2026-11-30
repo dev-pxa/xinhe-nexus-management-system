@@ -311,6 +311,7 @@ export default defineConfig({
           path: '/system/permissions',
           component: './PermissionConfig',
         },
+        { name: '飞书账号绑定', path: '/system/feishu-bindings', component: './FeishuBindings', access: 'isPlatformAdmin' },
         { name: '用户管理', path: '/system/users', component: './User' },
         {
           name: '跨公司账号',

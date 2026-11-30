@@ -1,0 +1,259 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Umi dev serves a compilation page before its federated dependencies are ready.
+test.beforeAll(async ({ browser, baseURL }) => {
+  test.setTimeout(90000);
+  const page = await browser.newPage({ baseURL });
+  try {
+    await page.route('**/api/auth/current', (r) =>
+      r.fulfill({ json: { code: 401, data: null } }),
+    );
+    await expect(async () => {
+      await page.goto('/login');
+      await expect(page.getByPlaceholder('手机号或账号')).toBeVisible({
+        timeout: 8000,
+      });
+    }).toPass({ timeout: 75000 });
+  } finally {
+    await page.close();
+  }
+});
+
+const user = {
+  id: 71,
+  companyId: 12,
+  companyName: '南方公司',
+  name: '李晴',
+  username: 'li',
+  roles: ['COMPANY_ADMIN'],
+  permissions: ['*'],
+};
+const companies = [
+  { accountId: 70, companyId: 11, companyName: '北方公司' },
+  { accountId: 71, companyId: 12, companyName: '南方公司' },
+];
+async function embed(
+  page: Page,
+  { multi = false, unbound = false, deny = false } = {},
+) {
+  let bound = !unbound,
+    starts = 0;
+  await page.route(/^https?:\/\/[^/]+\/api\//, (r) =>
+    r.fulfill({ json: { code: 0, data: [] } }),
+  );
+  await page.route('**/api/auth/current', (r) =>
+    r.fulfill({ json: { code: 0, data: user } }),
+  );
+  await page.route('**/api/auth/feishu/start', (r) => {
+    starts++;
+    return r.fulfill({
+      status: 302,
+      headers: { location: '/login?feishu=mock-flow' },
+    });
+  });
+  await page.route('**/api/auth/feishu/session', (r) => {
+    const { accountId, companyId } = r.request().postDataJSON();
+    if (deny)
+      return r.fulfill({
+        status: 403,
+        json: { code: 403, message: '账号已停用，请联系平台管理员' },
+      });
+    if (accountId) expect([accountId, companyId]).toEqual([71, 12]);
+    const data = !bound
+      ? { step: 'bind', name: '飞书李晴' }
+      : multi && !accountId
+      ? { step: 'company', companies }
+      : { step: 'done', user };
+    return r.fulfill({ json: { code: 0, data } });
+  });
+  await page.route('**/api/auth/feishu/verify', (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      identifier: '13800000001',
+      password: 'example-password',
+    });
+    return r.fulfill({
+      json: { code: 0, data: [{ ...companies[1], name: user.name }] },
+    });
+  });
+  await page.route('**/api/auth/feishu/bind', (r) => {
+    expect(r.request().postDataJSON().accountId).toBe(71);
+    bound = true;
+    return r.fulfill({ json: { code: 0, data: true } });
+  });
+  return () => starts;
+}
+for (const width of [1280, 390]) {
+  test.describe('飞书 ' + width, () => {
+    test.use({
+      viewport: { width, height: 850 },
+      userAgent: 'Mozilla/5.0 Lark/7.30 Feishu',
+    });
+    test('工作台根地址自动以本人进入', async ({ page }) => {
+      const starts = await embed(page);
+      await page.goto('/');
+      await expect(page).toHaveURL(/\/dashboard$/);
+      expect(starts()).toBe(1);
+    });
+    test('绑定、复用公司列表、返回深链、刷新和重新进入', async ({ page }) => {
+      const starts = await embed(page, { unbound: true, multi: true });
+      const target = '/oa/attendance?source=feishu#detail';
+      await page.goto(target);
+      await page.getByLabel('手机号或账号').fill('13800000001');
+      await page.getByLabel('密码', { exact: true }).fill('example-password');
+      await page.getByRole('button', { name: '验证芯河账号' }).click();
+      await page.getByRole('button', { name: /确认绑定 李晴/ }).click();
+      await expect(
+        page.getByRole('heading', { name: '选择登录公司' }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBeTruthy();
+      await page.getByRole('button', { name: '南方公司' }).click();
+      await expect(page).toHaveURL(
+        (url) => url.pathname + url.search + url.hash === target,
+      );
+      await expect(
+        page.getByRole('button', { name: '账号菜单' }),
+      ).toContainText('李晴');
+      await page.reload();
+      await expect.poll(starts).toBe(2);
+      await expect(page).toHaveURL(
+        (url) => url.pathname + url.search + url.hash === target,
+      );
+      await page.goto('/');
+      await expect(
+        page.getByRole('button', { name: '南方公司' }),
+      ).toBeVisible();
+    });
+    test('订单无权查看时可重选公司并保留地址', async ({ page }) => {
+      const starts = await embed(page, { multi: true });
+      await page.route('**/api/erp/fulfillment-orders/18', (r) =>
+        r.fulfill({ status: 404, json: { code: 404, message: '订单不存在' } }),
+      );
+      await page.goto('/erp/orders/18?from=feishu#detail');
+      await page.getByRole('button', { name: '南方公司' }).click();
+      await expect(page.getByText('当前公司无法访问此订单')).toBeVisible();
+      await page
+        .getByRole('button', { name: '重新选择公司', exact: true })
+        .click();
+      await expect(
+        page.getByRole('heading', { name: '选择登录公司' }),
+      ).toBeVisible();
+      expect(starts()).toBe(2);
+    });
+    test('同一设备的新飞书用户不会继承旧会话', async ({ page }) => {
+      const starts = await embed(page);
+      await page.goto('/');
+      await expect(
+        page.getByRole('button', { name: '账号菜单' }),
+      ).toContainText('李晴');
+      const next = {
+        ...user,
+        id: 81,
+        name: '陈舟',
+        companyId: 16,
+        companyName: '新公司',
+      };
+      await page.route('**/api/auth/feishu/session', (r) =>
+        r.fulfill({ json: { code: 0, data: { step: 'done', user: next } } }),
+      );
+      await page.route('**/api/auth/current', (r) =>
+        r.fulfill({ json: { code: 0, data: next } }),
+      );
+      await page.goto('/');
+      await expect(
+        page.getByRole('button', { name: '账号菜单' }),
+      ).toContainText('陈舟');
+      expect(starts()).toBe(2);
+    });
+    test('业务会话未恢复时停止跳转并支持重试回原页', async ({ page }) => {
+      const starts = await embed(page);
+      await page.route('**/api/auth/current', (r) =>
+        r.fulfill({ status: 401, json: { code: 401, message: '未登录' } }),
+      );
+      await page.goto('/dashboard?src=link#target');
+      await expect(
+        page.getByText('登录状态未能恢复，请重新验证'),
+      ).toBeVisible();
+      expect(starts()).toBe(1);
+      await page.route('**/api/auth/current', (r) =>
+        r.fulfill({ json: { code: 0, data: user } }),
+      );
+      await page.getByRole('button', { name: '重新验证' }).click();
+      await expect(
+        page.getByRole('button', { name: '账号菜单' }),
+      ).toContainText('李晴');
+      await expect(page).toHaveURL(/dashboard\?src=link#target$/);
+    });
+    test('停用账号停留在原因页', async ({ page }) => {
+      await embed(page, { deny: true });
+      await page.goto('/dashboard');
+      await expect(
+        page.getByText('账号已停用，请联系平台管理员'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: '重新验证' }),
+      ).toBeVisible();
+    });
+  });
+  test.describe('绑定管理 ' + width, () => {
+    test.use({ viewport: { width, height: 850 } });
+    test('搜索、取消、确认解绑和空结果', async ({ page }) => {
+      let bound = true,
+        unlinks = 0;
+      await page.route(/^https?:\/\/[^/]+\/api\//, (r) =>
+        r.fulfill({ json: { code: 0, data: [] } }),
+      );
+      await page.route('**/api/auth/current', (r) =>
+        r.fulfill({
+          json: { code: 0, data: { ...user, roles: ['PLATFORM_ADMIN'] } },
+        }),
+      );
+      await page.route('**/api/system/feishu-bindings**', (r) => {
+        if (r.request().method() === 'DELETE') {
+          unlinks++;
+          bound = false;
+          return r.fulfill({ json: { code: 0, data: true } });
+        }
+        const keyword = new URL(r.request().url()).searchParams.get('keyword');
+        const rows =
+          keyword === '空'
+            ? []
+            : [
+                {
+                  id: 71,
+                  name: user.name,
+                  username: 'li',
+                  bindingId: bound ? 48 : null,
+                  feishuName: '飞书李晴',
+                  boundAt: '2026-11-28',
+                  companies: '南方公司',
+                },
+              ];
+        return r.fulfill({
+          json: { code: 0, data: { rows, total: rows.length } },
+        });
+      });
+      await page.goto('/system/feishu-bindings');
+      await page.getByRole('button', { name: /^解\s*绑$/ }).click();
+      await page.getByRole('button', { name: /取\s*消/ }).click();
+      expect(unlinks).toBe(0);
+      await page.getByRole('button', { name: /^解\s*绑$/ }).click();
+      await page.getByRole('button', { name: '确认解绑' }).click();
+      await expect(page.getByText('未绑定', { exact: true })).toBeVisible();
+      expect(unlinks).toBe(1);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBeTruthy();
+      await page.getByLabel('搜索账号').fill('空');
+      await page.getByLabel('搜索账号').press('Enter');
+      await expect(page.locator('.ant-empty-description')).toHaveText(
+        /暂无数据|No data/i,
+      );
+    });
+  });
+}

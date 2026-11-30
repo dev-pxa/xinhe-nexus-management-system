@@ -1,3 +1,4 @@
+import { beginFeishu, inFeishu, rememberCompany } from '@/services/feishu';
 import { confirmAccountDeparture } from '@/services/accountDrafts';
 import {
   changePassword,
@@ -90,7 +91,10 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
         return;
       }
       // Recreate the app state and all queries under the target company.
-      window.location.replace('/dashboard');
+      if (inFeishu()) {
+        rememberCompany(response.data);
+        beginFeishu('/dashboard', true);
+      } else window.location.replace('/dashboard');
     } catch {
       // The global request handler displays the server error.
     } finally {

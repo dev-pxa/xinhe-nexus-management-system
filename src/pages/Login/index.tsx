@@ -7,40 +7,23 @@ import {
 } from '@/services/auth';
 import { setAuthenticatedUser } from '@/services/authState';
 import {
-  ApartmentOutlined,
-  ArrowLeftOutlined,
   ArrowRightOutlined,
-  BankOutlined,
-  LoadingOutlined,
   LockOutlined,
   QuestionCircleOutlined,
-  RightOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import { Button, Checkbox, Form, Input, message, Popover } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Brand, CompanyPicker } from './CompanyPicker';
+import FeishuLogin from './FeishuLogin';
 import styles from './index.less';
 
-function Brand() {
-  return (
-    <div className={styles.brand}>
-      <img src={xinheLogo} alt="芯河智枢 Logo" width={44} height={44} />
-      <span>芯河智枢</span>
-    </div>
-  );
-}
-
-export default function LoginPage() {
+function PasswordLogin() {
   const { setInitialState } = useModel('@@initialState');
   const [authenticating, setAuthenticating] = useState(false);
   const [selection, setSelection] = useState<LoginSelection>();
   const [selecting, setSelecting] = useState<number>();
-  const selectionTitle = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (selection) selectionTitle.current?.focus();
-  }, [selection]);
   const finish = (user: API.UserInfo) => {
     setAuthenticatedUser(user);
     setInitialState({ currentUser: user });
@@ -92,55 +75,12 @@ export default function LoginPage() {
     <div className={styles.loginPage}>
       <main className={selection ? styles.selectionCard : styles.loginCard}>
         {selection ? (
-          <section aria-labelledby="company-choice-title">
-            <Brand />
-            <header className={styles.selectionHeader}>
-              <h1 id="company-choice-title" ref={selectionTitle} tabIndex={-1}>
-                选择登录公司
-              </h1>
-              <p>
-                该账号关联 {selection.companies.length}{' '}
-                家公司，请选择本次进入的公司。
-              </p>
-            </header>
-            <ul className={styles.companyList} aria-label="可登录公司">
-              {selection.companies.map(({ accountId, companyName }) => (
-                <li key={accountId}>
-                  <button
-                    type="button"
-                    className={styles.companyOption}
-                    onClick={() => void choose(accountId)}
-                    aria-busy={selecting === accountId}
-                    disabled={selecting !== undefined}
-                  >
-                    <span className={styles.companyIcon} aria-hidden="true">
-                      {companyName ? <BankOutlined /> : <ApartmentOutlined />}
-                    </span>
-                    <span className={styles.companyName}>
-                      {companyName || '平台管理'}
-                    </span>
-                    <span className={styles.companyAction} aria-hidden="true">
-                      {selecting === accountId ? (
-                        <LoadingOutlined />
-                      ) : (
-                        <RightOutlined />
-                      )}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <footer className={styles.selectionFooter}>
-              <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                disabled={selecting !== undefined}
-                onClick={() => setSelection(undefined)}
-              >
-                返回登录
-              </Button>
-            </footer>
-          </section>
+          <CompanyPicker
+            companies={selection.companies}
+            selecting={selecting}
+            choose={choose}
+            back={() => setSelection(undefined)}
+          />
         ) : (
           <>
             <aside className={styles.brandPanel}>
@@ -230,5 +170,16 @@ export default function LoginPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  const params = new URLSearchParams(location.search);
+  return ['feishu', 'feishuError', 'feishuStart'].some((key) =>
+    params.has(key),
+  ) ? (
+    <FeishuLogin />
+  ) : (
+    <PasswordLogin />
   );
 }

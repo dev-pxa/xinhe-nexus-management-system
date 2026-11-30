@@ -1,3 +1,4 @@
+import { beginFeishu, inFeishu } from '@/services/feishu';
 import { RichTextContent } from '@/components/RichTextEditor';
 import { fulfillmentStatus } from '@/utils/salesStatus';
 import {
@@ -8,6 +9,7 @@ import {
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, useParams } from '@umijs/max';
 import {
+  Alert,
   Button,
   Card,
   Descriptions,
@@ -22,6 +24,7 @@ import { useEffect, useState } from 'react';
 
 export default function ErpOrderDetail() {
   const { id = '' } = useParams<{ id: string }>();
+  const [inaccessible, setInaccessible] = useState(false);
   const [order, setOrder] = useState<any>();
   const [signOpen, setSignOpen] = useState(false);
   const [signForm] = Form.useForm();
@@ -29,9 +32,16 @@ export default function ErpOrderDetail() {
   const load = () =>
     getErpOrder(Number(id))
       .then(setOrder)
-      .catch((error: any) => message.error(error?.message || '加载失败'));
+      .catch((error: any) => {
+        if (inFeishu() && [403, 404].includes(error?.response?.status)) {
+          setOrder(undefined);
+          setInaccessible(true);
+        } else message.error(error?.message || '加载失败');
+      });
 
   useEffect(() => {
+    setOrder(undefined);
+    setInaccessible(false);
     load();
   }, [id]);
 
@@ -61,6 +71,8 @@ export default function ErpOrderDetail() {
       title="ERP销售订单详情"
       onBack={() => history.push('/erp/orders')}
     >
+      {inaccessible && <Alert type="warning" showIcon message="当前公司无法访问此订单"
+        action={<Button onClick={() => beginFeishu()}>重新选择公司</Button>} />}
       {order && (
         <>
           <Card style={{ marginBottom: 16 }}>
