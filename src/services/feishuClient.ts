@@ -41,25 +41,27 @@ function getCode(tt: Client, appId: string) {
       () => reject(new Error('飞书客户端长时间未响应，请重新验证')),
       60000,
     );
-    const fail = () => {
+    const fail = (reply?: Reply) => {
       clearTimeout(timer);
-      reject(new Error('飞书未完成身份授权，请检查应用可用范围后重试'));
+      const errno = String(reply?.errno ?? '');
+      const detail = /^-?\d{1,12}$/.test(errno) ? `（错误码 ${errno}）` : '';
+      reject(new Error(`飞书客户端授权失败${detail}，请联系应用管理员`));
     };
     const success = ({ code }: Reply) => {
       clearTimeout(timer);
       if (code) resolve(code);
-      else fail();
+      else reject(new Error('飞书客户端未返回授权码，请重新验证'));
     };
-    const legacy = () =>
+    const legacy = (reply?: Reply) =>
       tt.requestAuthCode
         ? tt.requestAuthCode({ appId, success, fail })
-        : fail();
+        : fail(reply);
     if (tt.requestAccess)
       tt.requestAccess({
         appID: appId,
         scopeList: [],
         success,
-        fail: (r) => (Number(r?.errno) === 103 ? legacy() : fail()),
+        fail: (r) => (Number(r?.errno) === 103 ? legacy(r) : fail(r)),
       });
     else legacy();
   });
