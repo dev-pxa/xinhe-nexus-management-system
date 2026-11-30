@@ -44,12 +44,32 @@ async function embed(
   await page.route('**/api/auth/current', (r) =>
     r.fulfill({ json: { code: 0, data: user } }),
   );
-  await page.route('**/api/auth/feishu/start', (r) => {
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      tt: {
+        requestAccess: (options: {
+          appID: string;
+          success: (v: { code: string }) => void;
+        }) => {
+          if (options.appID !== 'cli_example')
+            throw new Error('App ID mismatch');
+          options.success({ code: 'native-test-code' });
+        },
+      },
+    });
+  });
+  await page.route('**/api/auth/feishu/native/start', (r) => {
     starts++;
     return r.fulfill({
-      status: 302,
-      headers: { location: '/login?feishu=mock-flow' },
+      json: { code: 0, data: { flow: 'mock-flow', appId: 'cli_example' } },
     });
+  });
+  await page.route('**/api/auth/feishu/native/complete', (r) => {
+    expect(r.request().postDataJSON()).toEqual({
+      flow: 'mock-flow',
+      code: 'native-test-code',
+    });
+    return r.fulfill({ json: { code: 0, data: true } });
   });
   await page.route('**/api/auth/feishu/session', (r) => {
     const { accountId, companyId } = r.request().postDataJSON();
@@ -93,6 +113,56 @@ for (const width of [1280, 390]) {
       await page.goto('/');
       await expect(page).toHaveURL(/\/dashboard$/);
       expect(starts()).toBe(1);
+    });
+    test('客户端就绪前展示验证动效，凭证丢失后可重新进入首次绑定', async ({
+      page,
+    }) => {
+      const starts = await embed(page, { unbound: true });
+      await page.addInitScript(() => {
+        Object.assign(window, {
+          h5sdk: {
+            ready: (callback: () => void) =>
+              window.addEventListener('mock-sdk-ready', callback),
+          },
+        });
+      });
+      const complete = '**/api/auth/feishu/native/complete';
+      await page.route(
+        complete,
+        (route) =>
+          route.fulfill({
+            status: 401,
+            json: {
+              code: 401,
+              message: '当前窗口未保留本次登录凭证，请在飞书工作台重新打开应用',
+            },
+          }),
+        { times: 1 },
+      );
+      await page.goto('/');
+      const loading = page.getByRole('heading', { name: '正在验证飞书身份' });
+      await expect(loading).toBeVisible();
+      expect(starts()).toBe(0);
+      const ready = () =>
+        page.evaluate(() => window.dispatchEvent(new Event('mock-sdk-ready')));
+      await expect(async () => {
+        await ready();
+        await expect(
+          page.getByRole('heading', { name: '登录暂未完成' }),
+        ).toBeVisible({ timeout: 500 });
+      }).toPass({ timeout: 5000 });
+      await expect(page.getByRole('alert')).toContainText(
+        '当前窗口未保留本次登录凭证',
+      );
+      await page.getByRole('button', { name: '重新验证' }).click();
+      await expect(loading).toBeVisible();
+      await expect(async () => {
+        await ready();
+        await expect(page.getByLabel('手机号或账号')).toBeVisible({
+          timeout: 500,
+        });
+      }).toPass({ timeout: 5000 });
+      expect(starts()).toBe(2);
     });
     test('绑定、复用公司列表、返回深链、刷新和重新进入', async ({ page }) => {
       const starts = await embed(page, { unbound: true, multi: true });

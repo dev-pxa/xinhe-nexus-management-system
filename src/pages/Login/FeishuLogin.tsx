@@ -1,13 +1,15 @@
 import {
   CompanyChoice,
-  feishuRequest,
   enterFeishuPage,
+  feishuRequest,
   resumeCompany,
   retryFeishu,
 } from '@/services/feishu';
-import { Alert, Button, Form, Input, Space, Spin } from 'antd';
+import { startClientLogin } from '@/services/feishuClient';
+import { Alert, Button, Form, Input, Space } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { CompanyPicker } from './CompanyPicker';
+import FeishuStatus from './FeishuStatus';
 import styles from './index.less';
 
 type Session =
@@ -17,7 +19,8 @@ type Session =
 
 export default function FeishuLogin() {
   const params = new URLSearchParams(location.search);
-  const flow = params.get('feishu');
+  const flowRef = useRef(params.get('feishu'));
+  const flow = flowRef.current;
   const [problem, setProblem] = useState(params.get('feishuError'));
   const [session, setSession] = useState<Session>();
   const [verified, setVerified] = useState<CompanyChoice[]>();
@@ -27,7 +30,7 @@ export default function FeishuLogin() {
 
   async function resolve(accountId?: number, companyId?: number | null) {
     const result = await feishuRequest<Session>('session', {
-      flow,
+      flow: flowRef.current,
       accountId,
       companyId,
     });
@@ -46,7 +49,12 @@ export default function FeishuLogin() {
     try {
       await action();
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : '请求失败，请重试');
+      const description = e instanceof Error ? e.message : '请求失败，请重试';
+      if (/登录已失效|未保留本次登录凭证|授权已使用/.test(description)) {
+        setSession(undefined);
+        setVerified(undefined);
+      }
+      setProblem(description);
     } finally {
       setWorking(false);
       setSelecting(undefined);
@@ -55,9 +63,21 @@ export default function FeishuLogin() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (params.has('feishuStart')) retryFeishu();
+    if (params.has('feishuStart'))
+      void run(async () => {
+        const next = await startClientLogin();
+        if (!next) return;
+        flowRef.current = next;
+        window.history.replaceState(
+          window.history.state,
+          '',
+          '/login?feishu=' + encodeURIComponent(next),
+        );
+        await resolve();
+      });
     else if (flow) void run(() => resolve());
   }, []);
+  if (!session) return <FeishuStatus problem={problem} retry={retryFeishu} />;
   return (
     <div className={styles.loginPage}>
       <main className={styles.selectionCard}>
@@ -145,14 +165,7 @@ export default function FeishuLogin() {
               </Form>
             )}
           </>
-        ) : (
-          !problem && (
-            <Space>
-              <Spin />
-              正在验证飞书身份…
-            </Space>
-          )
-        )}
+        ) : null}
       </main>
     </div>
   );

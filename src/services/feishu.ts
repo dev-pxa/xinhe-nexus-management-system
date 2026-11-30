@@ -18,7 +18,7 @@ export function beginFeishu(
 }
 
 export function retryFeishu() {
-  location.replace('/api/auth/feishu/start');
+  location.replace('/login?feishuStart=1');
 }
 
 export function rememberCompany(user: API.UserInfo) {
