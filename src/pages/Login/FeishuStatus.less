@@ -1,187 +1,191 @@
 .stage {
   min-height: 100vh;
-  min-height: 100dvh;
-  padding: 28px 20px;
+  min-height: 100svh;
+  padding: 32px clamp(22px, 5vw, 80px);
   display: grid;
-  place-items: center;
+  grid-template-rows: auto 1fr;
   box-sizing: border-box;
-  background: radial-gradient(ellipse at 50% 22%, #dcecf8, transparent 68%),
-    #f0f5f8;
-  color: #18374d;
+  color: #251f44;
+  background: radial-gradient(ellipse at 7% 12%, #e5f8ff 0%, transparent 46%),
+    radial-gradient(ellipse at 93% 63%, #f1e5ff 0%, transparent 53%), #fbfaff;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-}
-.content {
-  width: min(100%, 410px);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-weight: 650;
-  font-size: 16px;
-  margin: 0 0 15px 4px;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 .brand img {
   width: 30px;
   height: 30px;
   object-fit: contain;
 }
-.panel {
-  overflow: hidden;
-  background: white;
-  border: 1px solid #d5e1e8;
-  border-radius: 22px;
-  box-shadow: 0 16px 44px #17446114;
+.content {
+  width: min(100%, 420px);
+  justify-self: center;
+  align-self: center;
+  padding: 0 0 clamp(32px, 10vh, 96px);
+  text-align: center;
 }
-.art {
+.sculpture {
   position: relative;
   display: grid;
   place-items: center;
-  height: 185px;
-  isolation: isolate;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 105%, #276c83, transparent 73%),
-    radial-gradient(circle, #8ebfcc44 1px, transparent 1.5px) 0 0/16px 16px,
-    #112f49;
+  height: 208px;
+  margin-bottom: 18px;
 }
-.orbit,
-.innerOrbit {
-  position: absolute;
-  border: 1px solid #b2ecea44;
-  border-radius: 50%;
-  width: 137px;
-  height: 137px;
-  transform: rotate(-45deg);
-}
-.orbit {
-  animation: orbit 4s linear infinite;
-}
-.orbit i {
-  position: absolute;
-  top: 12px;
-  right: 22px;
-  width: 8px;
-  height: 8px;
-  border-radius: 100%;
-  background: #a4ffec;
-  box-shadow: 0 0 14px #72e7d7;
-}
-.innerOrbit {
-  width: 105px;
-  height: 105px;
-  border-style: dashed;
-  border-color: #a2e7eb60;
-}
-.core {
-  width: 70px;
-  height: 70px;
-  border-radius: 21px;
-  display: grid;
-  place-items: center;
-  background: white;
-  box-shadow: 0 0 35px #6fece845;
-  animation: breath 2.6s ease-in-out infinite;
-}
-.core img {
-  width: 53px;
-  height: 53px;
-  object-fit: contain;
-}
-.art[data-paused='true'] {
-  background: radial-gradient(ellipse at 50% 105%, #4c6171, transparent 75%),
-    radial-gradient(circle, #afc2c944 1px, transparent 1.5px) 0 0/16px 16px,
-    #24364a;
-}
-.art[data-paused='true'] .core,
-.art[data-paused='true'] .orbit {
-  animation: none;
-}
-.art[data-paused='true'] .orbit i {
-  background: #f6c58c;
-  box-shadow: none;
-}
-.pause {
-  position: absolute;
-  top: calc(50% + 13px);
-  left: calc(50% + 17px);
-  border-radius: 50%;
-  background: #ffdfae;
-  color: #69491e;
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-}
-.copy {
-  padding: 25px 26px 29px;
-}
-.source {
+.wave {
   display: flex;
-  gap: 9px;
   align-items: center;
-  color: #52748b;
-  font-size: 12px;
+  justify-content: center;
+  gap: 6px;
+  transform: rotate(-19deg);
 }
-.copy h1 {
-  margin: 10px 0 7px;
-  font-size: clamp(23px, 5vw, 29px);
-  line-height: 1.35;
-  color: #17384f;
+.wave i {
+  display: block;
+  width: 40px;
+  height: 100px;
+  border-radius: 30px;
+  background: linear-gradient(
+    100deg,
+    #d7fff5 0%,
+    #65eadb 35%,
+    #29bbc9 75%,
+    #1697ad
+  );
+  box-shadow: inset 2px 2px 4px #ffffffab, inset -3px -4px 8px #533b8c25;
+  animation: ripple 2s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
-.copy p {
+.wave i:nth-child(2) {
+  height: 134px;
+  background: linear-gradient(
+    100deg,
+    #d8e1ff,
+    #92a1ff 35%,
+    #7772f3 74%,
+    #614fdd
+  );
+  animation-delay: -0.24s;
+}
+.wave i:nth-child(3) {
+  height: 92px;
+  background: linear-gradient(
+    100deg,
+    #ffddfc,
+    #eca9ee 38%,
+    #cc79cf 76%,
+    #aa64c0
+  );
+  animation-delay: -0.48s;
+}
+.shadow {
+  position: absolute;
+  bottom: 6px;
+  width: 148px;
+  height: 17px;
+  border-radius: 50%;
+  background: #a191d65c;
+  filter: blur(10px);
+}
+.content h1 {
   margin: 0;
-  color: #556b7a;
+  font-size: clamp(27px, 4vw, 36px);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: inherit;
+}
+.content p {
+  max-width: 340px;
+  margin: 12px auto 0;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.8;
+  color: #615c74;
   overflow-wrap: anywhere;
 }
+.stage[data-paused='true'] {
+  background: radial-gradient(ellipse at 95% 22%, #ffe4df, transparent 54%),
+    radial-gradient(ellipse at 9% 74%, #f0e6ff, transparent 53%), #fffaf7;
+}
+.stage[data-paused='true'] .wave {
+  transform: rotate(8deg);
+  gap: 12px;
+}
+.stage[data-paused='true'] .wave i {
+  height: 110px;
+  animation: none;
+  background: linear-gradient(
+    100deg,
+    #ffdfc2,
+    #ffb283 35%,
+    #ec876b 78%,
+    #d97a70
+  );
+}
+.stage[data-paused='true'] .wave i:nth-child(2) {
+  background: linear-gradient(
+    100deg,
+    #ffe0e0,
+    #ffb4c2 35%,
+    #e987a8 78%,
+    #d47298
+  );
+}
+.stage[data-paused='true'] .wave i:last-child {
+  display: none;
+}
 .retry {
-  width: 100%;
-  min-height: 46px;
-  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  min-height: 48px;
+  padding: 0 32px;
   border: 0;
-  border-radius: 10px;
-  background: #165b87;
+  border-radius: 24px;
+  background: #47378f;
   color: white;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 .retry:hover {
-  background: #124b72;
+  background: #382b76;
 }
 .retry:focus-visible {
-  outline: 3px solid #72bddf;
-  outline-offset: 3px;
+  outline: 3px solid #9383e4;
+  outline-offset: 4px;
 }
-@keyframes orbit {
-  to {
-    transform: rotate(315deg);
+@keyframes ripple {
+  0%,
+  100% {
+    transform: translateY(5px) scaleY(0.88);
   }
-}
-@keyframes breath {
-  50% {
-    box-shadow: 0 0 45px #78f1e970;
+  45% {
+    transform: translateY(-12px) scaleY(1.06);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orbit,
-  .core {
+  .wave i {
     animation: none;
   }
 }
-@media (max-height: 520px) {
-  .art {
-    height: 130px;
-  }
+@media (max-height: 540px) {
   .stage {
-    padding: 12px;
+    padding-block: 12px;
   }
-  .brand {
+  .sculpture {
+    height: 130px;
     margin-bottom: 8px;
   }
-  .copy {
-    padding: 15px 22px;
+  .wave {
+    scale: 0.72;
+  }
+  .content {
+    padding-bottom: 8px;
   }
 }
