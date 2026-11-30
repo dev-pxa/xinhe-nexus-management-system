@@ -53,8 +53,72 @@
   color: #536981;
   overflow-wrap: anywhere;
 }
-.error {
-  margin-bottom: 14px;
+.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 10px 6px 12px;
+  margin: 0 0 20px;
+  background: #fff3f2;
+  border: 1px solid #f1c6c3;
+  border-radius: 12px;
+}
+.noticeMessage {
+  display: flex;
+  flex: 1 1 126px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  color: #882b30;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.noticeIcon {
+  font-size: 18px;
+  line-height: 1;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #c84a4d;
+}
+.noticeRetry {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #993139;
+  cursor: pointer;
+}
+.noticeRetry > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f9deda;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.noticeRetry svg {
+  width: 14px;
+  height: 14px;
+}
+.noticeRetry:hover > span,
+.noticeRetry:active > span {
+  background: #f5cdc7;
+}
+.noticeRetry:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid #ac3a40;
+  outline-offset: 2px;
 }
 .choices {
   display: grid;

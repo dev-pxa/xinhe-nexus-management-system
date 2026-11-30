@@ -98,7 +98,8 @@ export default function FeishuLogin() {
           name={session.name}
           accounts={verified}
           busy={working}
-          error={problemAlert}
+          error={problem}
+          retry={retryFeishu}
           verify={(values) =>
             run(async () => {
               const accounts = await feishuRequest<CompanyChoice[]>('verify', {

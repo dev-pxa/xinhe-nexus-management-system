@@ -2,11 +2,13 @@ import logo from '@/assets/xinhe-logo.png';
 import type { CompanyChoice } from '@/services/feishu';
 import {
   ArrowRightOutlined,
+  ExclamationCircleFilled,
   LockOutlined,
+  ReloadOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { Button, Form, Input } from 'antd';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import css from './BindingCard.less';
 import styles from './index.less';
 
@@ -15,7 +17,8 @@ type Props = {
   name: string;
   accounts?: CompanyChoice[];
   busy: boolean;
-  error: ReactNode;
+  error: string | null;
+  retry: () => void;
   verify: (values: Credentials) => Promise<void>;
   bind: (accountId: number) => Promise<void>;
   back: () => void;
@@ -26,6 +29,7 @@ export default function BindingCard({
   accounts,
   busy,
   error,
+  retry,
   verify,
   bind,
   back,
@@ -73,7 +77,23 @@ export default function BindingCard({
               : '首次使用，请验证已有的芯河账号。'}
           </p>
         </header>
-        {error && <div className={css.error}>{error}</div>}
+        {error && (
+          <div className={css.notice}>
+            <div className={css.noticeMessage} role="alert">
+              <ExclamationCircleFilled
+                className={css.noticeIcon}
+                aria-hidden="true"
+              />
+              <span>{error}</span>
+            </div>
+            <button type="button" className={css.noticeRetry} onClick={retry}>
+              <span>
+                <ReloadOutlined aria-hidden="true" />
+                重新验证
+              </span>
+            </button>
+          </div>
+        )}
         {accounts ? (
           <>
             <fieldset
