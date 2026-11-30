@@ -6,8 +6,9 @@ import {
   retryFeishu,
 } from '@/services/feishu';
 import { startClientLogin } from '@/services/feishuClient';
-import { Alert, Button, Form, Input, Space } from 'antd';
+import { Alert, Button } from 'antd';
 import { useEffect, useRef, useState } from 'react';
+import BindingCard from './BindingCard';
 import { CompanyPicker } from './CompanyPicker';
 import FeishuStatus from './FeishuStatus';
 import styles from './index.less';
@@ -78,22 +79,51 @@ export default function FeishuLogin() {
     else if (flow) void run(() => resolve());
   }, []);
   if (!session) return <FeishuStatus problem={problem} retry={retryFeishu} />;
+  const problemAlert = problem && (
+    <Alert
+      showIcon
+      type="error"
+      message={problem}
+      action={
+        <Button size="small" onClick={retryFeishu}>
+          重新验证
+        </Button>
+      }
+    />
+  );
   return (
     <div className={styles.loginPage}>
-      <main className={styles.selectionCard}>
-        {problem && (
-          <Alert
-            showIcon
-            type="error"
-            message={problem}
-            action={
-              <Button size="small" onClick={retryFeishu}>
-                重新验证
-              </Button>
-            }
-          />
-        )}
-        {session?.step === 'company' ? (
+      {session.step === 'bind' ? (
+        <BindingCard
+          name={session.name}
+          accounts={verified}
+          busy={working}
+          error={problemAlert}
+          verify={(values) =>
+            run(async () => {
+              const accounts = await feishuRequest<CompanyChoice[]>('verify', {
+                ...values,
+                flow,
+              });
+              if (!accounts.length)
+                throw new Error('没有可绑定的芯河账号，请联系管理员');
+              setVerified(accounts);
+            })
+          }
+          bind={(accountId) =>
+            run(async () => {
+              await feishuRequest('bind', { flow, accountId });
+              await resolve();
+            })
+          }
+          back={() => {
+            setVerified(undefined);
+            setProblem(null);
+          }}
+        />
+      ) : session.step === 'company' ? (
+        <main className={styles.selectionCard}>
+          {problemAlert}
           <CompanyPicker
             companies={session.companies}
             selecting={selecting}
@@ -103,70 +133,8 @@ export default function FeishuLogin() {
             }}
             back={retryFeishu}
           />
-        ) : session?.step === 'bind' ? (
-          <>
-            <h1>{verified ? '确认绑定账号' : '绑定芯河账号'}</h1>
-            <p>当前飞书用户：{session.name}</p>
-            {verified ? (
-              <Space direction="vertical" style={{ width: '100%' }}>
-                {verified.map((u) => (
-                  <Button
-                    block
-                    key={u.accountId}
-                    loading={working}
-                    onClick={() =>
-                      void run(async () => {
-                        await feishuRequest('bind', {
-                          flow,
-                          accountId: u.accountId,
-                        });
-                        await resolve();
-                      })
-                    }
-                  >
-                    确认绑定 {u.name} · {u.companyName || '平台管理'}
-                  </Button>
-                ))}
-                <Button type="link" onClick={() => setVerified(undefined)}>
-                  返回验证账号
-                </Button>
-              </Space>
-            ) : (
-              <Form
-                layout="vertical"
-                onFinish={(values) =>
-                  void run(async () => {
-                    setVerified(
-                      await feishuRequest<CompanyChoice[]>('verify', {
-                        ...values,
-                        flow,
-                      }),
-                    );
-                  })
-                }
-              >
-                <Form.Item
-                  name="identifier"
-                  label="手机号或账号"
-                  rules={[{ required: true }]}
-                >
-                  <Input autoComplete="username" />
-                </Form.Item>
-                <Form.Item
-                  name="password"
-                  label="密码"
-                  rules={[{ required: true }]}
-                >
-                  <Input.Password autoComplete="current-password" />
-                </Form.Item>
-                <Button type="primary" htmlType="submit" loading={working}>
-                  验证芯河账号
-                </Button>
-              </Form>
-            )}
-          </>
-        ) : null}
-      </main>
+        </main>
+      ) : null}
     </div>
   );
 }

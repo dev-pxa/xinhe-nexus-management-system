@@ -92,7 +92,10 @@ async function embed(
       password: 'example-password',
     });
     return r.fulfill({
-      json: { code: 0, data: [{ ...companies[1], name: user.name }] },
+      json: {
+        code: 0,
+        data: companies.map((company) => ({ ...company, name: user.name })),
+      },
     });
   });
   await page.route('**/api/auth/feishu/bind', (r) => {
@@ -171,7 +174,9 @@ for (const width of [1280, 390]) {
       await page.getByLabel('手机号或账号').fill('13800000001');
       await page.getByLabel('密码', { exact: true }).fill('example-password');
       await page.getByRole('button', { name: '验证芯河账号' }).click();
-      await page.getByRole('button', { name: /确认绑定 李晴/ }).click();
+      await expect(page.getByRole('radio', { name: /北方公司/ })).toBeChecked();
+      await page.getByRole('radio', { name: /南方公司/ }).check();
+      await page.getByRole('button', { name: '确认绑定', exact: true }).click();
       await expect(
         page.getByRole('heading', { name: '选择登录公司' }),
       ).toBeVisible();

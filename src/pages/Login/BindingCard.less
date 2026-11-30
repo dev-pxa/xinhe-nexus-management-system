@@ -1,0 +1,119 @@
+.person,
+.logo {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  border: 1px solid white;
+  border-radius: 22px;
+  background: linear-gradient(140deg, white, #edf7ff);
+  box-shadow: 0 12px 24px #39618724;
+}
+.person {
+  transform: translate(-38px, -24px) rotate(-10deg);
+  font-size: 42px;
+  color: #2378c9;
+}
+.logo {
+  transform: translate(36px, 20px) rotate(8deg);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #bed5e9;
+  padding-top: 17px;
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: white;
+  color: #22756e;
+  font-weight: 700;
+}
+.identity small,
+.option small {
+  display: block;
+  color: #526b83;
+}
+.identity strong {
+  font-size: 17px;
+}
+.heading h1 {
+  margin: 0 0 8px;
+}
+.heading p {
+  margin: 0 0 23px;
+  color: #536981;
+  overflow-wrap: anywhere;
+}
+.error {
+  margin-bottom: 14px;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 13px 15px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.option[data-selected='true'] {
+  background: #f1f7ff;
+  border-color: #75aade;
+}
+.option:focus-within {
+  outline: 2px solid #2476bd;
+  outline-offset: 2px;
+}
+.option input {
+  flex: none;
+  accent-color: #1766aa;
+  width: 17px;
+  height: 17px;
+}
+.back {
+  display: block;
+  margin: 12px auto 0;
+}
+@media (max-width: 680px) {
+  .identity {
+    margin-top: 12px;
+    padding-top: 12px;
+    gap: 9px;
+  }
+  .identity > span {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .identity > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 9px;
+  }
+  .identity strong {
+    font-size: 15px;
+  }
+  .heading p {
+    margin-bottom: 18px;
+  }
+}
