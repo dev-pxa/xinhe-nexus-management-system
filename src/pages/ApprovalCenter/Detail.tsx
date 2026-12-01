@@ -256,18 +256,33 @@ function Evidence({
   }
 }
 
-type Detail = { companyName: string; task: Task; data: any };
+type Detail = {
+  resultOnly?: boolean;
+  companyName: string;
+  task: Task;
+  data: any;
+};
 export default function DetailPage() {
-  const { company, account, type, id } = useParams<{
+  const {
+    company,
+    account,
+    type: routeType,
+    id,
+    ref,
+  } = useParams<{
+    ref?: string;
     company: string;
     account: string;
     type: Kind;
     id: string;
   }>();
   const { search, state } = useLocation();
-  const url =
-    '/api/approval-center/tasks/' + [company, account, type, id].join('/');
+  const url = ref
+    ? '/api/approval-center/refs/' + encodeURIComponent(ref)
+    : '/api/approval-center/tasks/' +
+      [company, account, routeType, id].join('/');
   const [detail, setDetail] = useState<Detail>();
+  const type = detail?.task.type || routeType;
   const [error, setError] = useState('');
   const [opinion, setOpinion] = useState('');
   const [invalid, setInvalid] = useState('');
@@ -291,7 +306,11 @@ export default function DetailPage() {
       active = false;
     };
   }, [url, retry]);
-  const back = () => history.replace('/approval-center' + search, state);
+  const back = () =>
+    history.replace(
+      detail?.resultOnly ? '/dashboard' : '/approval-center' + search,
+      state,
+    );
   async function decide(approve: boolean) {
     if (!detail || locked.current) return;
     if (
@@ -344,9 +363,16 @@ export default function DetailPage() {
   }
   return (
     <PageContainer
-      title={(labels[type as Kind] || '事项') + '审核'}
+      title={
+        (labels[type as Kind] || '事项') +
+        (detail?.resultOnly ? '申请详情' : '审核')
+      }
       onBack={back}
-      extra={<Button onClick={back}>返回审核中心</Button>}
+      extra={
+        <Button onClick={back}>
+          {detail?.resultOnly ? '返回工作台' : '返回审核中心'}
+        </Button>
+      }
     >
       {error ? (
         <Alert
@@ -365,7 +391,12 @@ export default function DetailPage() {
               values={[
                 ['申请人', detail.task.applicantName],
                 ['事项编号', detail.task.documentNo],
-                ['当前节点', nodeLabel(type as Kind, detail.task.node)],
+                [
+                  detail.resultOnly ? '审核结果' : '当前节点',
+                  detail.resultOnly
+                    ? nodeStatus[detail.task.node]
+                    : nodeLabel(type as Kind, detail.task.node),
+                ],
                 [
                   '申请时间',
                   dayjs(detail.task.submittedAt).format('YYYY-MM-DD HH:mm'),
@@ -374,61 +405,66 @@ export default function DetailPage() {
             />
           </Card>
           <Evidence type={type as Kind} data={detail.data} url={url} />
-          <Card title="审核意见">
-            {type === 'SALES' ? (
-              <RichTextEditor
-                ariaLabel="审核意见"
-                value={opinion}
-                onChange={(v) => {
-                  setOpinion(v);
-                  setInvalid('');
-                }}
-              />
-            ) : (
-              <Input.TextArea
-                aria-label="审核意见"
-                maxLength={1000}
-                rows={3}
-                value={opinion}
-                onChange={(e) => {
-                  setOpinion(e.target.value);
-                  setInvalid('');
-                }}
-                placeholder="驳回时请填写原因"
-              />
-            )}
-            {invalid && <Alert message={invalid} type="error" />}
-            <div className="approval-actions">
-              <Button danger disabled={saving} onClick={() => decide(false)}>
-                驳回
-              </Button>
-              <Button
-                type="primary"
-                loading={saving}
-                onClick={() => {
-                  if (
-                    type === 'LEAVE' &&
-                    (detail.task.node === 'PENDING_FINAL' ||
-                      !detail.data.finalReviewerName)
-                  ) {
-                    Modal.confirm({
-                      title: '通过请假申请',
-                      content:
-                        '将更新考勤的日期 ' +
-                        (detail.data.days || [])
-                          .filter((d: any) => d.dayType === 'WORKDAY')
-                          .map((d: any) => d.date)
-                          .join('、'),
-                      okText: '确认通过',
-                      onOk: () => decide(true),
-                    });
-                  } else void decide(true);
-                }}
-              >
-                {type === 'SALES' ? '通过并同步 ERP' : '审核通过'}
-              </Button>
-            </div>
-          </Card>
+          {detail.resultOnly && detail.data.reviewComment && (
+            <Card title="审批意见">{detail.data.reviewComment}</Card>
+          )}
+          {!detail.resultOnly && (
+            <Card title="审核意见">
+              {type === 'SALES' ? (
+                <RichTextEditor
+                  ariaLabel="审核意见"
+                  value={opinion}
+                  onChange={(v) => {
+                    setOpinion(v);
+                    setInvalid('');
+                  }}
+                />
+              ) : (
+                <Input.TextArea
+                  aria-label="审核意见"
+                  maxLength={1000}
+                  rows={3}
+                  value={opinion}
+                  onChange={(e) => {
+                    setOpinion(e.target.value);
+                    setInvalid('');
+                  }}
+                  placeholder="驳回时请填写原因"
+                />
+              )}
+              {invalid && <Alert message={invalid} type="error" />}
+              <div className="approval-actions">
+                <Button danger disabled={saving} onClick={() => decide(false)}>
+                  驳回
+                </Button>
+                <Button
+                  type="primary"
+                  loading={saving}
+                  onClick={() => {
+                    if (
+                      type === 'LEAVE' &&
+                      (detail.task.node === 'PENDING_FINAL' ||
+                        !detail.data.finalReviewerName)
+                    ) {
+                      Modal.confirm({
+                        title: '通过请假申请',
+                        content:
+                          '将更新考勤的日期 ' +
+                          (detail.data.days || [])
+                            .filter((d: any) => d.dayType === 'WORKDAY')
+                            .map((d: any) => d.date)
+                            .join('、'),
+                        okText: '确认通过',
+                        onOk: () => decide(true),
+                      });
+                    } else void decide(true);
+                  }}
+                >
+                  {type === 'SALES' ? '通过并同步 ERP' : '审核通过'}
+                </Button>
+              </div>
+            </Card>
+          )}
         </div>
       )}
     </PageContainer>

@@ -3,6 +3,7 @@ import { watchAccountDrafts } from '@/services/accountDrafts';
 import { getCurrentUser } from '@/services/auth';
 import {
   getAuthenticatedUser,
+  isApprovalDetailPath,
   setAuthenticatedUser,
 } from '@/services/authState';
 import {
@@ -102,8 +103,13 @@ export function onRouteChange({
   }
   if (appReady && !getAuthenticatedUser()) {
     if (inFeishu()) beginFeishu();
-    else history.replace('/login');
+    else goToPasswordLogin();
   }
+}
+
+function goToPasswordLogin() {
+  const path = window.location.pathname;
+  history.replace(isApprovalDetailPath(path) ? '/login?approval=' + encodeURIComponent(path) : '/login');
 }
 
 function handleUnauthorized() {
@@ -114,7 +120,7 @@ function handleUnauthorized() {
   redirectingToLogin = true;
   message.warning('登录已过期，请重新登录');
   if (inFeishu()) beginFeishu();
-  else history.replace('/login');
+  else goToPasswordLogin();
 }
 
 function CurrentUserWatermark({ children }: { children: ReactNode }) {

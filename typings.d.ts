@@ -319,6 +319,7 @@ declare namespace ManagementAPI {
   };
 
   type ExpenseClaim = {
+    applicantUserId?: number;
     id: number;
     claimNo: string;
     totalAmount: number;

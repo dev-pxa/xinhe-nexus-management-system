@@ -7,6 +7,7 @@ export default function access(
     roles.includes('COMPANY_ADMIN') || roles.includes('PLATFORM_ADMIN');
   const companyUser = Boolean(initialState?.currentUser?.companyId);
   return {
+    isCompanyAdmin: companyUser && roles.includes('COMPANY_ADMIN'),
     isAdmin: companyAdmin,
     isPlatformAdmin: roles.includes('PLATFORM_ADMIN'),
     canEmployeeProfiles:

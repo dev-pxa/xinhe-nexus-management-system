@@ -10,6 +10,9 @@ const user = {
   permissions: [],
 };
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/approval-center/feishu-reminders', (r) =>
+    r.fulfill({ json: { code: 0, data: false } }),
+  );
   await page.route('**/api/auth/current', (r) =>
     r.fulfill({ json: { code: 0, data: user } }),
   );

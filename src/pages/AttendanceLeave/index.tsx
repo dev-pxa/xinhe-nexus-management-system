@@ -1,3 +1,4 @@
+import Nudge from '@/pages/ApprovalCenter/Nudge';
 import type {
   LeaveDay,
   LeaveDetail,
@@ -137,6 +138,7 @@ export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
                   ? '直属上级初审'
                   : '公司顶层管理员审批'}{' '}
                 · {detail.managerName} · {managerStatus}
+                {detail.canWithdraw && detail.status === 'PENDING_MANAGER' && <Nudge kind="LEAVE" id={detail.id} node={detail.status} />}
               </div>
               {detail.managerActedAt && (
                 <div>{formatTime(detail.managerActedAt)}</div>
@@ -161,6 +163,7 @@ export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
                     <div>
                       公司顶层管理员终审 · {detail.finalReviewerName} ·{' '}
                       {finalStatus}
+                      {detail.canWithdraw && detail.status === 'PENDING_FINAL' && <Nudge kind="LEAVE" id={detail.id} node={detail.status} />}
                     </div>
                     {detail.finalActedAt && (
                       <div>{formatTime(detail.finalActedAt)}</div>

@@ -1,3 +1,4 @@
+import Nudge from '@/pages/ApprovalCenter/Nudge';
 import { getAuthenticatedUser } from '@/services/authState';
 import {
   RichTextContent,
@@ -84,7 +85,10 @@ export default function CrmSalesOrderDetail() {
                 {order.orderNo || '审核通过后生成'}
               </Descriptions.Item>
               <Descriptions.Item label="审批状态">
+                <div>
                 <Tag color={approval.color}>{approval.text}</Tag>
+                {own && order.approvalStatus === 'PENDING_APPROVAL' && <Nudge kind="SALES" id={order.id} node={order.approvalStatus} />}
+                </div>
               </Descriptions.Item>
               <Descriptions.Item label="客户名称">
                 {order.customerName}

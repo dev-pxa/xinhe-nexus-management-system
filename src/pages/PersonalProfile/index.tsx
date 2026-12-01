@@ -1,3 +1,4 @@
+import Nudge from '@/pages/ApprovalCenter/Nudge';
 import { ProfileChangeDiff } from '@/components/ProfileChangeDiff';
 import { clearAccountDraft } from '@/services/accountDrafts';
 import { getPersonalProfile, updatePersonalProfile } from '@/services/auth';
@@ -425,7 +426,7 @@ export default function PersonalProfilePage() {
                 return (
                   <Card key={item.id} size="small" style={{ marginBottom: 12 }}>
                     <Space direction="vertical" size={6}>
-                      <Tag color={color}>{label}</Tag>
+                      <div><Tag color={color}>{label}</Tag>{item.status === 'PENDING' && <Nudge kind="PROFILE" id={item.id} node={item.status} />}</div>
                       <span>申请时间：{item.createdAt}</span>
                       {item.reviewComment && (
                         <span>审批意见：{item.reviewComment}</span>

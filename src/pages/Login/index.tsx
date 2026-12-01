@@ -5,7 +5,7 @@ import {
   type LoginSelection,
   selectLoginCompany,
 } from '@/services/auth';
-import { setAuthenticatedUser } from '@/services/authState';
+import { isApprovalDetailPath, setAuthenticatedUser } from '@/services/authState';
 import {
   ArrowRightOutlined,
   LockOutlined,
@@ -28,7 +28,8 @@ function PasswordLogin() {
     setAuthenticatedUser(user);
     setInitialState({ currentUser: user });
     message.success('登录成功');
-    history.replace('/dashboard');
+    const target = new URLSearchParams(location.search).get('approval') || '';
+    history.replace(isApprovalDetailPath(target) ? target : '/dashboard');
   };
 
   const choose = async (accountId: number) => {

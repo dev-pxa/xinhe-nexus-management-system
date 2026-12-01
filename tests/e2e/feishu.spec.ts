@@ -111,6 +111,37 @@ for (const width of [1280, 390]) {
       viewport: { width, height: 850 },
       userAgent: 'Mozilla/5.0 Lark/7.30 Feishu',
     });
+    test('机器人结果链接免登后打开对应申请', async ({ page }) => {
+      await embed(page);
+      const ref = '044e7522-65ca-4cea-a054-a5a0b54126a6';
+      await page.route('**/api/approval-center/refs/' + ref, (r) =>
+        r.fulfill({
+          json: {
+            code: 0,
+            data: {
+              companyName: '南方公司',
+              resultOnly: true,
+              task: {
+                type: 'CORRECTION',
+                node: 'APPROVED',
+                applicantName: '李晴',
+              },
+              data: {
+                punchType: 'IN',
+                requestedPunchTime: '2026-12-01 09:00',
+                reason: '出差补卡',
+              },
+            },
+          },
+        }),
+      );
+      await page.goto('/a/' + ref);
+      await expect(page.getByText('出差补卡')).toBeVisible();
+      await expect(page).toHaveURL(new RegExp('/a/' + ref + '$'));
+      await expect(page.getByRole('button', { name: '审核通过' })).toHaveCount(
+        0,
+      );
+    });
     test('工作台根地址自动以本人进入', async ({ page }) => {
       const starts = await embed(page);
       await page.goto('/');

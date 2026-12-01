@@ -1,3 +1,4 @@
+import Nudge from '@/pages/ApprovalCenter/Nudge';
 import {
   createAttendanceCorrection,
   listMyAttendanceCorrections,
@@ -117,12 +118,12 @@ export default function MyApplicationsPage() {
             {
               title: '状态',
               dataIndex: 'status',
-              render: (value) => {
+              render: (value, row) => {
                 const [label, color] = statusMeta[String(value)] || [
                   '未知状态',
                   'default',
                 ];
-                return <Tag color={color}>{label}</Tag>;
+                return <><Tag color={color}>{label}</Tag>{row.status === 'PENDING' && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}</>;
               },
             },
             {
@@ -215,6 +216,7 @@ export default function MyApplicationsPage() {
                       </div>
                     )}
                   </div>
+                  {row.status === 'PENDING' && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}
                   {row.status === 'REJECTED' && (
                     <div className={styles.cardActions}>
                       <Button

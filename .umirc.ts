@@ -43,6 +43,7 @@ export default defineConfig({
       component: './Dashboard',
     },
     { name: '审核中心', icon: 'AuditOutlined', path: '/approval-center', component: './ApprovalCenter/Tasks' },
+    { path: '/a/:ref', component: './ApprovalCenter/Detail', hideInMenu: true },
     { path: '/approval-center/:company/:account/:type/:id', component: './ApprovalCenter/Detail', hideInMenu: true },
     {
       name: 'CRM 客户销售',
@@ -311,6 +312,7 @@ export default defineConfig({
           path: '/system/permissions',
           component: './PermissionConfig',
         },
+        { name: '系统设置', path: '/system/settings', component: './SystemSettings', access: 'isCompanyAdmin' },
         { name: '飞书账号绑定', path: '/system/feishu-bindings', component: './FeishuBindings', access: 'isPlatformAdmin' },
         { name: '用户管理', path: '/system/users', component: './User' },
         {

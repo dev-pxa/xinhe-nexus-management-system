@@ -1,3 +1,5 @@
+import { getAuthenticatedUser } from '@/services/authState';
+import Nudge from '@/pages/ApprovalCenter/Nudge';
 import {
   createExpense,
   expenseAttachmentUrl,
@@ -508,6 +510,11 @@ export default function ExpenseEditPage() {
                         ? '最终审批'
                         : '直属部门负责人审批'}
                       ：{node.reviewerName || '待确定审批人'}
+                      {claim.applicantUserId === getAuthenticatedUser()?.id &&
+                        node.approvalRound === claim.approvalRound && !node.preview && node.status === 'PENDING' &&
+                        ((claim.status === 'PENDING' && node.nodeType !== 'FINAL_APPROVER') ||
+                        (claim.status === 'REVIEWING' && node.nodeType === 'FINAL_APPROVER')) &&
+                        <Nudge kind="EXPENSE" id={claim.id} node={claim.status} />}
                     </div>
                     <div style={{ color: '#999' }}>
                       {node.preview
