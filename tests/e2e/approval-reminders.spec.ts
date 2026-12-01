@@ -7,6 +7,40 @@ for (const width of [1440, 390]) {
     let enabled = false;
     let failSave = true;
     let nudges = 0;
+    const sample = {
+      attempt: 'first',
+      revision: 0,
+      node: 'PENDING',
+      triggerType: 'AUTOMATIC',
+      time: '2026-12-01 14:32:15',
+    };
+    await page.route('**/api/approval-center/reminders/**', (r) =>
+      r.fulfill({
+        json: {
+          code: 0,
+          data: {
+            enabled,
+            revision: 0,
+            records: [
+              ...(nudges
+                ? [
+                    {
+                      ...sample,
+                      attempt: 'second',
+                      triggerType: 'NUDGE',
+                      name: '王芳',
+                      status: 'FAILED',
+                      time: '2026-12-01 14:35:12',
+                    },
+                  ]
+                : []),
+              { ...sample, name: '李明', status: 'SENT' },
+              { ...sample, name: '陈晓', status: 'UNBOUND' },
+            ],
+          },
+        },
+      }),
+    );
     const respond = (data: unknown) => ({ json: { code: 0, data } });
     await page.route('**/api/auth/current', (r) =>
       r.fulfill(
@@ -54,7 +88,7 @@ for (const width of [1440, 390]) {
       (r) => {
         expect(r.request().method()).toBe('POST');
         nudges++;
-        return r.fulfill(respond(null));
+        return r.fulfill(respond('second'));
       },
     );
     const applications = '/oa/approval/correction-requests';
@@ -92,6 +126,56 @@ for (const width of [1440, 390]) {
     await button.click();
     await expect(page.getByText('已发起催办')).toBeVisible();
     expect(nudges).toBe(1);
+    await expect(
+      page
+        .getByText(/飞书催办 · 发送失败.*上次已发送/)
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: '提醒记录', exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer.getByText('未发送 · 审核人未绑定飞书')).toBeVisible();
+    await expect(drawer.getByText('排查编号 second')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.route(
+      '**/api/approval-center/reminders/CORRECTION/88',
+      (route) =>
+        route.fulfill(
+          respond({
+            enabled: true,
+            revision: 0,
+            records: [
+              {
+                ...sample,
+                attempt: nudges > 1 ? 'second' : 'first',
+                triggerType: nudges > 1 ? 'NUDGE' : 'AUTOMATIC',
+                name: '陈晓',
+                status: 'UNBOUND',
+              },
+            ],
+          }),
+        ),
+    );
+    await page.reload();
+    await expect(
+      page
+        .getByText(/飞书提醒 · 未发送 · 审核人未绑定飞书/)
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: '催一下' })
+      .filter({ visible: true })
+      .click();
+    await expect(
+      page
+        .getByText(/飞书催办 · 未发送 · 审核人未绑定飞书/)
+        .filter({ visible: true }),
+    ).toBeVisible();
+    expect(nudges).toBe(2);
+
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
@@ -118,6 +202,11 @@ for (const width of [1440, 390]) {
       await page.route('**/api/approval-center/tasks*', (r) =>
         r.fulfill({
           json: { code: 0, data: { items: [], total: 0, companies: [] } },
+        }),
+      );
+      await page.route('**/api/approval-center/reminders/**', (r) =>
+        r.fulfill({
+          json: { code: 0, data: { enabled: false, revision: 0, records: [] } },
         }),
       );
       const path = '/a/' + ref;

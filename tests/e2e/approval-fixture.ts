@@ -18,6 +18,13 @@ export async function approvalFixture(
     submittedAt: '2026-11-18T09:00:00',
   };
   const path = '/api/approval-center/tasks';
+  await page.route(
+    '**/api/approval-center/reminders/' + type + '/' + detail.id + '?company=*',
+    (route) =>
+      route.fulfill({
+        json: { code: 0, data: { enabled: false, revision: 0, records: [] } },
+      }),
+  );
   const item = path + '/2/21/' + type + '/' + detail.id;
   const state = { body: undefined as Record<string, unknown> | undefined };
   await page.route('**' + path + '*', (route) =>

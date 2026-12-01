@@ -510,11 +510,10 @@ export default function ExpenseEditPage() {
                         ? '最终审批'
                         : '直属部门负责人审批'}
                       ：{node.reviewerName || '待确定审批人'}
-                      {claim.applicantUserId === getAuthenticatedUser()?.id &&
-                        node.approvalRound === claim.approvalRound && !node.preview && node.status === 'PENDING' &&
-                        ((claim.status === 'PENDING' && node.nodeType !== 'FINAL_APPROVER') ||
-                        (claim.status === 'REVIEWING' && node.nodeType === 'FINAL_APPROVER')) &&
-                        <Nudge kind="EXPENSE" id={claim.id} node={claim.status} />}
+                      {(claim.canReview || claim.applicantUserId === getAuthenticatedUser()?.id) && !node.preview &&
+                        (node.status !== 'PENDING' || (node.nodeType === 'FINAL_APPROVER' ? claim.status === 'REVIEWING' : claim.status === 'PENDING')) &&
+                        <Nudge kind="EXPENSE" id={claim.id} readOnly={claim.applicantUserId !== getAuthenticatedUser()?.id} node={node.nodeType === 'FINAL_APPROVER' ? 'REVIEWING' : 'PENDING'} revision={node.approvalRound || claim.approvalRound} past={node.approvalRound !== claim.approvalRound || node.status !== 'PENDING'} />}
+
                     </div>
                     <div style={{ color: '#999' }}>
                       {node.preview
@@ -529,6 +528,7 @@ export default function ExpenseEditPage() {
             />
           </Card>
         ) : null}
+        {claim && claim.applicantUserId === getAuthenticatedUser()?.id && ['APPROVED','REJECTED'].includes(claim.status) && <Nudge kind="EXPENSE" id={claim.id} node={claim.status} readOnly />}
         <Divider />
         {editable && (
           <Space className={styles.bottomActions}>

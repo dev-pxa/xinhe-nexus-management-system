@@ -123,7 +123,7 @@ export default function MyApplicationsPage() {
                   '未知状态',
                   'default',
                 ];
-                return <><Tag color={color}>{label}</Tag>{row.status === 'PENDING' && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}</>;
+                return <><Tag color={color}>{label}</Tag>{['PENDING','APPROVED','REJECTED'].includes(row.status) && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}</>;
               },
             },
             {
@@ -216,7 +216,7 @@ export default function MyApplicationsPage() {
                       </div>
                     )}
                   </div>
-                  {row.status === 'PENDING' && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}
+                  {['PENDING','APPROVED','REJECTED'].includes(row.status) && <Nudge kind="CORRECTION" id={row.id} node={row.status} />}
                   {row.status === 'REJECTED' && (
                     <div className={styles.cardActions}>
                       <Button

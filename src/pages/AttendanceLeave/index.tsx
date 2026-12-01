@@ -98,7 +98,7 @@ function requestStatus(row: LeaveRequest) {
   return leaveStatusLabels[row.status] || '未知状态';
 }
 
-export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
+export function ApprovalProgress({ detail, company, readOnly = false }: { detail: LeaveDetail; company?: number; readOnly?: boolean }) {
   const managerStatus = detail.managerActedAt
     ? detail.status === 'REJECTED' && !detail.finalActedAt
       ? '已驳回'
@@ -138,7 +138,7 @@ export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
                   ? '直属上级初审'
                   : '公司顶层管理员审批'}{' '}
                 · {detail.managerName} · {managerStatus}
-                {detail.canWithdraw && detail.status === 'PENDING_MANAGER' && <Nudge kind="LEAVE" id={detail.id} node={detail.status} />}
+                {(detail.managerActedAt || detail.status === 'PENDING_MANAGER') && <Nudge kind="LEAVE" id={detail.id} node="PENDING_MANAGER" company={company} past={detail.status !== 'PENDING_MANAGER'} readOnly={readOnly || !detail.canWithdraw} />}
               </div>
               {detail.managerActedAt && (
                 <div>{formatTime(detail.managerActedAt)}</div>
@@ -163,7 +163,7 @@ export function ApprovalProgress({ detail }: { detail: LeaveDetail }) {
                     <div>
                       公司顶层管理员终审 · {detail.finalReviewerName} ·{' '}
                       {finalStatus}
-                      {detail.canWithdraw && detail.status === 'PENDING_FINAL' && <Nudge kind="LEAVE" id={detail.id} node={detail.status} />}
+                      {(detail.finalActedAt || detail.status === 'PENDING_FINAL') && <Nudge kind="LEAVE" id={detail.id} node="PENDING_FINAL" company={company} past={detail.status !== 'PENDING_FINAL'} readOnly={readOnly || !detail.canWithdraw} />}
                     </div>
                     {detail.finalActedAt && (
                       <div>{formatTime(detail.finalActedAt)}</div>
@@ -705,7 +705,8 @@ function LeavePage({
               </section>
               <section className={styles.section}>
                 <h3>审核流转</h3>
-                <ApprovalProgress detail={detail} />
+                <ApprovalProgress detail={detail} readOnly={review} />
+                {!review && ['APPROVED','REJECTED'].includes(detail.status) && <Nudge kind="LEAVE" id={detail.id} node={detail.status} readOnly />}
               </section>
             </>
           )}

@@ -1,3 +1,4 @@
+import Nudge from './Nudge';
 import { ProfileChangeDiff } from '@/components/ProfileChangeDiff';
 import { RichTextContent, RichTextEditor } from '@/components/RichTextEditor';
 import { LeaveType, leaveTypeLabels } from '@/services/leave';
@@ -87,10 +88,12 @@ function Attachment({
 function Evidence({
   type,
   data: d,
+  task,
   url,
 }: {
   type: Kind;
   data: any;
+  task: Task;
   url: string;
 }) {
   switch (type) {
@@ -153,7 +156,7 @@ function Evidence({
             <LeaveDays days={d.days || []} />
           </Card>
           <Card title="审批记录">
-            <ApprovalProgress detail={d} />
+            <ApprovalProgress detail={d} company={task.companyId} readOnly />
           </Card>
         </>
       );
@@ -202,10 +205,11 @@ function Evidence({
           </Card>
           <Card title="审批记录">
             {d.approvalNodes?.map((n: any) => (
-              <p key={n.id}>
+              <div key={n.id}>
                 {n.reviewerName || '待确定审批人'} ·{' '}
                 {nodeStatus[n.status] || '未知状态'} {n.actedAt} {n.opinion}
-              </p>
+                {!n.preview && <Nudge kind="EXPENSE" id={task.id} company={task.companyId} revision={n.approvalRound} node={n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING'} past={n.status!=='PENDING' || task.node!==(n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING')} readOnly />}
+              </div>
             ))}
           </Card>
         </>
@@ -404,7 +408,9 @@ export default function DetailPage() {
               ]}
             />
           </Card>
-          <Evidence type={type as Kind} data={detail.data} url={url} />
+          {(!['LEAVE','EXPENSE'].includes(type as Kind) || detail.resultOnly) &&
+            <Nudge kind={type as Kind} id={detail.task.id} company={detail.task.companyId} node={detail.task.node} readOnly />}
+          <Evidence type={type as Kind} data={detail.data} task={detail.task} url={url} />
           {detail.resultOnly && detail.data.reviewComment && (
             <Card title="审批意见">{detail.data.reviewComment}</Card>
           )}

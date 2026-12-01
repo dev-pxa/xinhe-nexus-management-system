@@ -87,7 +87,7 @@ export default function CrmSalesOrderDetail() {
               <Descriptions.Item label="审批状态">
                 <div>
                 <Tag color={approval.color}>{approval.text}</Tag>
-                {own && order.approvalStatus === 'PENDING_APPROVAL' && <Nudge kind="SALES" id={order.id} node={order.approvalStatus} />}
+                {own && ['PENDING_APPROVAL','APPROVED','REJECTED'].includes(order.approvalStatus) && <Nudge kind="SALES" id={order.id} node={order.approvalStatus} />}
                 </div>
               </Descriptions.Item>
               <Descriptions.Item label="客户名称">
@@ -150,7 +150,7 @@ export default function CrmSalesOrderDetail() {
           )}
           <Card style={{ marginTop: 16 }}>
             <Space direction="vertical" style={{ width: '100%' }}>
-              {own && order.approvalStatus === 'PENDING_APPROVAL' && (
+              {own && ['PENDING_APPROVAL','APPROVED','REJECTED'].includes(order.approvalStatus) && (
                 <Button onClick={withdraw}>撤回订单</Button>
               )}
               {own && order.approvalStatus === 'WITHDRAWN' && (
