@@ -43,6 +43,7 @@ const nodeStatus: Record<string, string> = {
   PENDING: '待审核',
   REJECTED: '已驳回',
   CANCELLED: '已结束',
+  SKIPPED: '已跳过',
 };
 const punches: Record<string, string> = {
   NORMAL: '正常打卡',
@@ -206,9 +207,10 @@ function Evidence({
           <Card title="审批记录">
             {d.approvalNodes?.map((n: any) => (
               <div key={n.id}>
+                {n.status === 'SKIPPED' && '部门负责人 · '}
                 {n.reviewerName || '待确定审批人'} ·{' '}
                 {nodeStatus[n.status] || '未知状态'} {n.actedAt} {n.opinion}
-                {!n.preview && <Nudge kind="EXPENSE" id={task.id} company={task.companyId} revision={n.approvalRound} node={n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING'} past={n.status!=='PENDING' || task.node!==(n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING')} readOnly />}
+                {!n.preview && n.status !== 'SKIPPED' && <Nudge kind="EXPENSE" id={task.id} company={task.companyId} revision={n.approvalRound} node={n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING'} past={n.status!=='PENDING' || task.node!==(n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING')} readOnly />}
               </div>
             ))}
           </Card>

@@ -99,7 +99,9 @@ function requestStatus(row: LeaveRequest) {
 }
 
 export function ApprovalProgress({ detail, company, readOnly = false }: { detail: LeaveDetail; company?: number; readOnly?: boolean }) {
-  const managerStatus = detail.managerActedAt
+  const managerStatus = detail.managerId === null
+    ? '已跳过'
+    : detail.managerActedAt
     ? detail.status === 'REJECTED' && !detail.finalActedAt
       ? '已驳回'
       : '已通过'
@@ -130,6 +132,8 @@ export function ApprovalProgress({ detail, company, readOnly = false }: { detail
               ? 'green'
               : managerStatus === '已驳回'
               ? 'red'
+              : detail.managerId === null
+              ? 'gray'
               : 'blue',
           children: (
             <>

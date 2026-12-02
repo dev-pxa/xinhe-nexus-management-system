@@ -1,0 +1,66 @@
+.content {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.content > :global(.ant-card) {
+  border-radius: 16px;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.metadata {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--daily-plan-border);
+  border-radius: 12px;
+  background: var(--daily-plan-muted);
+
+  :global(.ant-form-item:last-child) {
+    margin-bottom: 0;
+  }
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.form {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page :global(.ant-pro-page-container-children-container) {
+    padding-inline: 12px;
+  }
+  .content :global(.ant-card-body) {
+    padding: 16px;
+  }
+  .content {
+    gap: 12px;
+  }
+  .metadata {
+    padding: 12px;
+  }
+
+  .form :global(.ant-select),
+  .form :global(.ant-input:not(textarea)),
+  .form :global(.ant-btn),
+  .actions :global(.ant-btn) {
+    min-height: 44px;
+  }
+}

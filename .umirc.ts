@@ -120,7 +120,19 @@ export default defineConfig({
         },
         {
           path: '/crm/weekly-plans/new',
-          component: './CrmWeeklyPlanEdit',
+          component: './CrmDailyPlanItem',
+          access: 'canCrmPlans',
+          hideInMenu: true,
+        },
+        {
+          path: '/crm/weekly-plans/items/:id/edit',
+          component: './CrmDailyPlanItem',
+          access: 'canCrmPlans',
+          hideInMenu: true,
+        },
+        {
+          path: '/crm/weekly-plans/items/:id',
+          component: './CrmDailyPlanItem',
           access: 'canCrmPlans',
           hideInMenu: true,
         },
@@ -138,7 +150,19 @@ export default defineConfig({
         },
         {
           path: '/crm/daily-plans/new',
-          component: './CrmPlanEdit',
+          component: './CrmDailyPlanItem',
+          access: 'canCrmPlans',
+          hideInMenu: true,
+        },
+        {
+          path: '/crm/daily-plans/items/:id/edit',
+          component: './CrmDailyPlanItem',
+          access: 'canCrmPlans',
+          hideInMenu: true,
+        },
+        {
+          path: '/crm/daily-plans/items/:id',
+          component: './CrmDailyPlanItem',
           access: 'canCrmPlans',
           hideInMenu: true,
         },

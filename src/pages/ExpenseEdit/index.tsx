@@ -36,8 +36,16 @@ import {
   Upload,
 } from 'antd';
 import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './index.less';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const expenseDateFormat = 'YYYY-MM-DD';
+const todayExpenseDate = () => dayjs().tz('Asia/Shanghai').format(expenseDateFormat);
 
 const categories: {
   key: ManagementAPI.ExpenseItem['expenseCategory'];
@@ -65,6 +73,7 @@ const nodeStatusMap: Record<string, string> = {
   APPROVED: '已通过',
   REJECTED: '已驳回',
   CANCELLED: '已结束',
+  SKIPPED: '已跳过',
 };
 
 export default function ExpenseEditPage() {
@@ -130,6 +139,11 @@ export default function ExpenseEditPage() {
     showSuccess = true,
   ): Promise<ManagementAPI.ExpenseClaim | undefined> => {
     if (!claim) return undefined;
+    const today = todayExpenseDate();
+    if (items.some(({ expenseDate }) => expenseDate && expenseDate > today)) {
+      message.error('费用日期不能晚于今天');
+      return undefined;
+    }
     setLoading(true);
     try {
       const response = await saveExpense(claim.id, items);
@@ -262,7 +276,7 @@ export default function ExpenseEditPage() {
       content: (
         <div>
           <p>
-            报销由本部门负责人审批；申请人是负责人时向上级部门查找。匹配到的负责人具备最终审批资格时，一次审批完成，否则继续流转终审。
+            报销先由本部门负责人审批，必要时向上级部门查找。未配置有效负责人时直接进入终审。负责人具备最终审批资格时，一次审批完成。
           </p>
           <p>
             审批人尚未处理时可以撤回，发生审批后请查看审核流转进度。
@@ -390,11 +404,15 @@ export default function ExpenseEditPage() {
               <div className={styles.fieldRow}>
                 <span className={styles.fieldLabel}>费用日期</span>
                 <DatePicker
+                  aria-label="费用日期"
                   disabled={!editable}
+                  disabledDate={(date) =>
+                    date.format(expenseDateFormat) > todayExpenseDate()
+                  }
                   value={item.expenseDate ? dayjs(item.expenseDate) : undefined}
                   onChange={(value) =>
                     updateItem(index, {
-                      expenseDate: value?.format('YYYY-MM-DD'),
+                      expenseDate: value?.format(expenseDateFormat),
                     })
                   }
                 />
@@ -499,7 +517,7 @@ export default function ExpenseEditPage() {
                     ? 'green'
                     : node.status === 'REJECTED'
                     ? 'red'
-                    : node.status === 'CANCELLED'
+                    : node.status === 'CANCELLED' || node.status === 'SKIPPED'
                     ? 'gray'
                     : 'blue',
                 children: (
@@ -510,13 +528,13 @@ export default function ExpenseEditPage() {
                         ? '最终审批'
                         : '直属部门负责人审批'}
                       ：{node.reviewerName || '待确定审批人'}
-                      {(claim.canReview || claim.applicantUserId === getAuthenticatedUser()?.id) && !node.preview &&
+                      {(claim.canReview || claim.applicantUserId === getAuthenticatedUser()?.id) && !node.preview && node.status !== 'SKIPPED' &&
                         (node.status !== 'PENDING' || (node.nodeType === 'FINAL_APPROVER' ? claim.status === 'REVIEWING' : claim.status === 'PENDING')) &&
                         <Nudge kind="EXPENSE" id={claim.id} readOnly={claim.applicantUserId !== getAuthenticatedUser()?.id} node={node.nodeType === 'FINAL_APPROVER' ? 'REVIEWING' : 'PENDING'} revision={node.approvalRound || claim.approvalRound} past={node.approvalRound !== claim.approvalRound || node.status !== 'PENDING'} />}
 
                     </div>
                     <div style={{ color: '#999' }}>
-                      {node.preview
+                      {node.preview && node.status !== 'SKIPPED'
                         ? '提交后按此流程审核'
                         : nodeStatusMap[node.status] || '未知状态'}
                       {node.opinion ? `：${node.opinion}` : ''}

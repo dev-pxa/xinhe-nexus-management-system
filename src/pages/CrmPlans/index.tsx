@@ -1,330 +1,423 @@
 import {
-  deleteDailyPlan,
-  listCrmEligibleUsers,
-  listDailyPlans,
+  completePlanItem,
+  listCrmEligiblePlanUsers,
+  listPlanItems,
+  type DailyPlanItemSummary,
+  type DailyPlanPriority,
 } from '@/services/crm';
-import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { PlusOutlined } from '@ant-design/icons';
+import { PageContainer } from '@ant-design/pro-components';
 import { history, useLocation, useModel } from '@umijs/max';
 import {
+  Alert,
   Button,
   Card,
   DatePicker,
   Empty,
   message,
-  Modal,
+  Pagination,
+  Progress,
   Select,
-  Space,
-  Tag,
+  Skeleton,
+  theme,
+  Typography,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
-import styles from '../crmPlanMobile.less';
+import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import styles from './index.less';
+import PlanHeader from './PlanHeader';
+import {
+  businessDate,
+  formatPlanPeriod,
+  planDisplayDate,
+  planFrequency,
+  planPeriodStart,
+  plansPath,
+  priorityLabels,
+} from './planItems';
+import PlanListItem from './PlanListItem';
+import workspace from './workspace.less';
 
-/** 每日计划列表使用年月筛选；新增、查看和编辑在独立页面完成。 */
+const pageSize = 20;
+type ListItem = DailyPlanItemSummary & {
+  dayTotal: number;
+  dayCompleted: number;
+};
+
 export default function CrmPlansPage() {
   const { initialState } = useModel('@@initialState');
-  const userId = initialState?.currentUser?.id;
-  const location = useLocation();
-  const query = new URLSearchParams(location.search);
-  const queryYear = Number(query.get('year'));
+  const user = initialState?.currentUser;
+  const canCreate =
+    user?.roles?.includes('COMPANY_ADMIN') ||
+    user?.permissions?.some((permission) =>
+      ['*', 'crm:plan:create'].includes(permission),
+    );
+  const { pathname, search } = useLocation();
+  const period = planFrequency(pathname);
+  const listPath = plansPath(period);
+  const query = new URLSearchParams(search);
+  const today = businessDate();
+  const currentStart = planPeriodStart(period, today);
+  const year = Number(query.get('year')) || Number(today.slice(0, 4));
   const queryMonth = Number(query.get('month'));
-  const [month, setMonth] = useState(() =>
-    queryYear > 0 && queryMonth >= 1 && queryMonth <= 12
-      ? dayjs(`${queryYear}-${String(queryMonth).padStart(2, '0')}-01`)
-      : dayjs(),
-  );
-  const [refresh, setRefresh] = useState(0);
-  const [ownerUserId, setOwnerUserId] = useState<number | undefined>();
-  const [owners, setOwners] = useState<any[]>([]);
-  const [tableRows, setTableRows] = useState<any[]>([]);
-  const monthQuery = `?year=${month.year()}&month=${month.month() + 1}`;
+  const month =
+    queryMonth >= 1 && queryMonth <= 12
+      ? queryMonth
+      : Number(today.slice(5, 7));
+  const page = Math.max(Number(query.get('page')) || 1, 1);
+  const ownerId = Number(query.get('ownerUserId')) || undefined;
+  const filterMonth = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
+  const [owners, setOwners] = useState<{ id: number; name: string }[]>([]);
+  const [rows, setRows] = useState<ListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const loadedFilters = useRef<string>();
+  const [openItemId, setOpenItemId] = useState<number>();
+  const pending = useRef(new Set<number>());
+  const [pendingIds, setPendingIds] = useState<number[]>([]);
+  const { token } = theme.useToken();
+  const priorityColors = {
+    CRITICAL: {
+      accent: token.colorError,
+      fill: token.colorErrorBg,
+    },
+    IMPORTANT: {
+      accent: token.colorInfo,
+      fill: token.colorInfoBg,
+    },
+    URGENT: {
+      accent: token.colorWarning,
+      fill: token.colorWarningBg,
+    },
+    ROUTINE: {
+      accent: token.colorTextTertiary,
+      fill: token.colorBgLayout,
+    },
+  } satisfies Record<DailyPlanPriority, { accent: string; fill: string }>;
 
   useEffect(() => {
-    void listCrmEligibleUsers().then((response) =>
-      setOwners(response.data || []),
-    );
+    let active = true;
+    void listCrmEligiblePlanUsers()
+      .then((response) => {
+        if (active) setOwners(response.data || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const openTodayPlan = async () => {
-    // 每位用户每天只有一张计划；若今天已创建，新增入口直接打开该计划编辑页。
-    const today = dayjs();
-    const currentMonth =
-      (
-        await listDailyPlans(today.year(), today.month() + 1, {
-          page: 1,
-          pageSize: 1,
-          ownerUserId,
-        })
-      ).data?.data || [];
-    const existing = currentMonth.find(
-      (row: any) =>
-        row.ownerUserId === userId &&
-        String(row.planDate).slice(0, 10) === today.format('YYYY-MM-DD'),
-    );
-    if (existing) {
-      Modal.confirm({
-        title: '今天已经有每日计划',
-        content: '是否继续编辑今天的计划？',
-        okText: '继续编辑',
-        cancelText: '暂不编辑',
-        onOk: () =>
-          history.push(`/crm/daily-plans/${existing.id}${monthQuery}`),
-      });
-      return;
+  useEffect(() => {
+    let active = true;
+    const filters = JSON.stringify([period, year, month, page, ownerId]);
+    if (loadedFilters.current !== filters) {
+      setLoading(true);
+      setOpenItemId(undefined);
     }
-    history.push(`/crm/daily-plans/new${monthQuery}`);
+    setError('');
+    void listPlanItems(period, { year, month, page, ownerUserId: ownerId })
+      .then((response) => {
+        if (response.code !== 0 || !response.data)
+          throw new Error(response.message);
+        if (active) {
+          setRows(response.data.items);
+          setTotal(response.data.total);
+          loadedFilters.current = filters;
+        }
+      })
+      .catch((failure) => {
+        if (active)
+          setError(
+            failure.response?.data?.message ||
+              failure.message ||
+              '计划项加载失败',
+          );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [period, year, month, page, ownerId, reload]);
+
+  const updateQuery = (values: {
+    year: number;
+    month: number;
+    page?: number;
+    ownerUserId?: number;
+  }) => {
+    const next = new URLSearchParams({
+      year: String(values.year),
+      month: String(values.month),
+    });
+    if (values.page && values.page > 1) next.set('page', String(values.page));
+    if (values.ownerUserId) next.set('ownerUserId', String(values.ownerUserId));
+    history.replace(`${listPath}?${next}`);
+  };
+
+  const groups = new Map<string, ListItem[]>();
+  for (const item of rows) {
+    const date = planDisplayDate(item);
+    const group = groups.get(date);
+    if (group) group.push(item);
+    else groups.set(date, [item]);
+  }
+
+  const toggleCompletion = async (item: ListItem) => {
+    if (pending.current.has(item.id)) return;
+    pending.current.add(item.id);
+    setPendingIds([...pending.current]);
+    try {
+      const completed = !item.completed;
+      const response = await completePlanItem(period, item.id, completed);
+      if (response.code !== 0) {
+        message.error(response.message || '完成状态更新失败');
+        return;
+      }
+      setRows((current) => {
+        const previous = current.find((row) => row.id === item.id);
+        if (!previous || previous.completed === completed) return current;
+        const change = completed ? 1 : -1;
+        return current.map((row) =>
+          planDisplayDate(row) === planDisplayDate(previous)
+            ? {
+                ...row,
+                completed: row.id === item.id ? completed : row.completed,
+                dayCompleted: Math.max(
+                  0,
+                  Math.min(row.dayTotal, row.dayCompleted + change),
+                ),
+              }
+            : row,
+        );
+      });
+      setOpenItemId((openId) => (openId === item.id ? undefined : openId));
+      setReload((attempt) => attempt + 1);
+      message.success(completed ? '已标为完成' : '已标为未完成');
+    } catch {
+      // 请求错误由全局处理器展示。
+    } finally {
+      pending.current.delete(item.id);
+      setPendingIds([...pending.current]);
+    }
   };
 
   return (
     <PageContainer
+      title={false}
       className={styles.page}
-      title="每日计划"
-      content="创建当天计划；新增时会自动带出最近一条未完成每日计划的内容，您可以继续新增、删除或修改。"
+      style={
+        {
+          '--daily-plan-border': token.colorBorderSecondary,
+          '--daily-plan-surface': token.colorBgContainer,
+          '--daily-plan-selection': token.colorPrimaryBg,
+          '--daily-plan-label': token.colorPrimaryText,
+          '--daily-plan-secondary': token.colorTextSecondary,
+          '--daily-plan-action-success': token.colorSuccessBg,
+          '--daily-plan-action-success-text': token.colorSuccessText,
+          '--daily-plan-action-edit': token.colorInfoBg,
+          '--daily-plan-action-edit-text': token.colorInfoText,
+          '--daily-plan-text': token.colorText,
+          '--daily-plan-muted': token.colorTextTertiary,
+        } as CSSProperties
+      }
     >
-      <div
-        className={`${styles.responsiveTable} ${styles.planResponsiveTable}`}
-      >
-        <ProTable<any>
-          rowKey="id"
-          key={`${refresh}-${month.format('YYYY-MM')}-${ownerUserId || ''}`}
-          search={false}
-          options={false}
-          request={async ({ current = 1, pageSize = 20 }) => {
-            const r = await listDailyPlans(month.year(), month.month() + 1, {
-              page: current,
-              pageSize,
-              ownerUserId,
-            });
-            const result = r.data || {};
-            return {
-              data: result.data || [],
-              success: true,
-              total: result.total || 0,
-            };
-          }}
-          onLoad={(rows) => setTableRows(rows || [])}
-          toolBarRender={() => [
-            <DatePicker
-              key="month"
-              picker="month"
-              value={month}
-              onChange={(value) => value && setMonth(value)}
-              allowClear={false}
-            />,
-            <Select
-              key="owner"
-              allowClear
-              placeholder="按归属筛选"
-              style={{ width: 180 }}
-              value={ownerUserId}
-              onChange={setOwnerUserId}
-              options={owners.map((owner) => ({
-                value: owner.id,
-                label: owner.name,
-              }))}
-            />,
+      <PlanHeader
+        title={period === 'weekly' ? '每周计划' : '每日计划'}
+        plain
+        action={
+          canCreate && (
             <Button
-              key="add"
               type="primary"
-              onClick={() => void openTodayPlan()}
+              icon={<PlusOutlined />}
+              onClick={() => history.push(`${listPath}/new${search}`)}
             >
-              新增今日计划
-            </Button>,
-          ]}
-          columns={[
-            {
-              title: '日期',
-              dataIndex: 'planDate',
-              render: (value) => String(value).slice(0, 10),
-            },
-            {
-              title: '归属',
-              dataIndex: 'ownerName',
-              render: (_, record) => (
-                <span>
-                  {record.ownerName || '未知用户'}
-                  {record.ownerStatus === 'DEPARTED' && (
-                    <Tag
-                      color="error"
-                      bordered={false}
-                      style={{ marginLeft: 4 }}
-                    >
-                      已离职
-                    </Tag>
-                  )}
-                </span>
+              新增计划项
+            </Button>
+          )
+        }
+      />
+      <div className={styles.toolbar}>
+        <div className={styles.filters}>
+          <div className={styles.filter}>
+            <Typography.Text className={styles.filterLabel}>
+              月份
+            </Typography.Text>
+            <DatePicker
+              aria-label="计划月份"
+              picker="month"
+              format="YYYY年M月"
+              value={filterMonth}
+              allowClear={false}
+              onChange={(value) =>
+                value &&
+                updateQuery({
+                  year: value.year(),
+                  month: value.month() + 1,
+                  ownerUserId: ownerId,
+                })
+              }
+            />
+          </div>
+          <div className={styles.filter}>
+            <Typography.Text className={styles.filterLabel}>
+              归属
+            </Typography.Text>
+            <Select
+              aria-label="按归属筛选"
+              placeholder="全部归属"
+              allowClear
+              value={ownerId}
+              onChange={(value) =>
+                updateQuery({ year, month, ownerUserId: value })
+              }
+              options={[
+                ...(user
+                  ? [{ value: user.id, label: user.name || '本人' }]
+                  : []),
+                ...owners
+                  .filter(({ id }) => id !== user?.id)
+                  .map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+            />
+          </div>
+        </div>
+        <div className={styles.legend} role="group" aria-label="计划级别图例">
+          <Typography.Text className={styles.legendLabel}>
+            计划级别
+          </Typography.Text>
+          <ul className={styles.legendItems}>
+            {(Object.keys(priorityColors) as DailyPlanPriority[]).map(
+              (priority) => (
+                <li key={priority}>
+                  <span
+                    className={styles.swatch}
+                    aria-hidden="true"
+                    style={{ backgroundColor: priorityColors[priority].accent }}
+                  />
+                  {priorityLabels[priority]}
+                </li>
               ),
-            },
-            { title: '计划数量', dataIndex: 'planCount' },
-            { title: '延期数量', dataIndex: 'delayedCount' },
-            {
-              title: '完成率',
-              dataIndex: 'completionRate',
-              render: (value) =>
-                value === 0 || value === null || value === undefined
-                  ? '—'
-                  : `${value}%`,
-            },
-            { title: '关联客户数量', dataIndex: 'associatedCustomerCount' },
-            {
-              title: '操作',
-              valueType: 'option',
-              render: (_, record) => (
-                <Space>
-                  <Button
-                    type="link"
-                    size="small"
-                    style={{ padding: 0 }}
-                    onClick={() =>
-                      history.push(
-                        `/crm/daily-plans/view/${record.id}${monthQuery}`,
+            )}
+          </ul>
+        </div>
+      </div>
+      {loading ? (
+        <Card>
+          <Skeleton active title={false} paragraph={{ rows: 4 }} />
+        </Card>
+      ) : error ? (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          action={
+            <Button
+              size="small"
+              onClick={() => setReload((attempt) => attempt + 1)}
+            >
+              重试
+            </Button>
+          }
+        />
+      ) : !groups.size ? (
+        <Card>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="暂无计划项"
+          />
+        </Card>
+      ) : (
+        <div
+          role="region"
+          aria-label="计划项列表"
+          className={`${styles.groups} ${workspace.arrive}`}
+        >
+          {Array.from(groups, ([date, items]) => (
+            <section
+              className={styles.group}
+              key={date}
+              aria-labelledby={`plan-day-${date}`}
+            >
+              <header className={styles.day}>
+                <div className={styles.dayHeading}>
+                  <Typography.Title
+                    id={`plan-day-${date}`}
+                    level={2}
+                    style={{ margin: 0, fontSize: 17 }}
+                  >
+                    <time dateTime={date}>
+                      {formatPlanPeriod(period, date)}
+                    </time>
+                  </Typography.Title>
+                  {date === currentStart && (
+                    <span className={styles.today}>
+                      {period === 'weekly' ? '本周' : '今天'}
+                    </span>
+                  )}
+                </div>
+                <div className={styles.dayProgress}>
+                  <Typography.Text type="secondary" className={styles.count}>
+                    {items[0].dayCompleted}/{items[0].dayTotal} 已完成
+                  </Typography.Text>
+                  <Progress
+                    aria-hidden="true"
+                    percent={
+                      items[0].dayTotal
+                        ? (items[0].dayCompleted / items[0].dayTotal) * 100
+                        : 0
+                    }
+                    showInfo={false}
+                    size={['100%', 4]}
+                    strokeColor={token.colorPrimary}
+                  />
+                </div>
+              </header>
+              <div className={styles.items}>
+                {items.map((item) => (
+                  <PlanListItem
+                    key={item.id}
+                    period={period}
+                    item={item}
+                    search={search}
+                    priorityStyle={
+                      item.priority ? priorityColors[item.priority] : undefined
+                    }
+                    open={openItemId === item.id}
+                    pending={pendingIds.includes(item.id)}
+                    onOpenChange={(opened) =>
+                      setOpenItemId((active) =>
+                        opened
+                          ? item.id
+                          : active === item.id
+                          ? undefined
+                          : active,
                       )
                     }
-                  >
-                    查看
-                  </Button>
-                  {record.ownerUserId === userId &&
-                    !dayjs(String(record.planDate).slice(0, 10)).isBefore(
-                      dayjs(),
-                      'day',
-                    ) && (
-                      <>
-                        <Button
-                          type="link"
-                          size="small"
-                          style={{ padding: 0 }}
-                          onClick={() =>
-                            history.push(
-                              `/crm/daily-plans/${record.id}${monthQuery}`,
-                            )
-                          }
-                        >
-                          编辑
-                        </Button>
-                        <Button
-                          type="link"
-                          danger
-                          size="small"
-                          style={{ padding: 0 }}
-                          onClick={() =>
-                            Modal.confirm({
-                              title: '确认删除这条每日计划？',
-                              content: '删除后该计划及其计划项将被永久删除。',
-                              okText: '删除计划',
-                              okType: 'danger',
-                              cancelText: '取消',
-                              onOk: async () => {
-                                await deleteDailyPlan(record.id);
-                                message.success('每日计划已删除');
-                                setRefresh((value) => value + 1);
-                              },
-                            })
-                          }
-                        >
-                          删除
-                        </Button>
-                      </>
-                    )}
-                </Space>
-              ),
-            },
-          ]}
+                    onToggleCompletion={() => void toggleCompletion(item)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {!loading && !error && total > pageSize && (
+        <Pagination
+          className={styles.pagination}
+          current={page}
+          pageSize={pageSize}
+          total={total}
+          showSizeChanger={false}
+          onChange={(next) =>
+            updateQuery({ year, month, page: next, ownerUserId: ownerId })
+          }
         />
-      </div>
-      <div className={styles.mobileList}>
-        {tableRows.length ? (
-          tableRows.map((record) => (
-            <Card className={styles.planCard} key={record.id}>
-              <div className={styles.cardHeader}>
-                <div>
-                  <div className={styles.cardTitle}>
-                    {String(record.planDate).slice(0, 10)}
-                  </div>
-                  <div className={styles.cardMeta}>
-                    {record.ownerName || '未知用户'}
-                  </div>
-                </div>
-                {record.ownerStatus === 'DEPARTED' && (
-                  <Tag color="error">已离职</Tag>
-                )}
-              </div>
-              <div className={styles.metrics}>
-                <div>
-                  <span className={styles.metricLabel}>计划数量</span>
-                  <span className={styles.metricValue}>
-                    {record.planCount ?? 0}
-                  </span>
-                </div>
-                <div>
-                  <span className={styles.metricLabel}>延期数量</span>
-                  <span className={styles.metricValue}>
-                    {record.delayedCount ?? 0}
-                  </span>
-                </div>
-                <div>
-                  <span className={styles.metricLabel}>完成率</span>
-                  <span className={styles.metricValue}>
-                    {record.completionRate ? `${record.completionRate}%` : '—'}
-                  </span>
-                </div>
-              </div>
-              <div className={styles.cardMeta}>
-                关联客户：{record.associatedCustomerCount ?? 0} 个
-              </div>
-              <div className={styles.cardActions}>
-                <Button
-                  type="primary"
-                  onClick={() =>
-                    history.push(
-                      `/crm/daily-plans/view/${record.id}${monthQuery}`,
-                    )
-                  }
-                >
-                  查看
-                </Button>
-                {record.ownerUserId === userId &&
-                  !dayjs(String(record.planDate).slice(0, 10)).isBefore(
-                    dayjs(),
-                    'day',
-                  ) && (
-                    <>
-                      <Button
-                        onClick={() =>
-                          history.push(
-                            `/crm/daily-plans/${record.id}${monthQuery}`,
-                          )
-                        }
-                      >
-                        编辑
-                      </Button>
-                      <Button
-                        danger
-                        onClick={() =>
-                          Modal.confirm({
-                            title: '确认删除这条每日计划？',
-                            content: '删除后该计划及其计划项将被永久删除。',
-                            okText: '删除计划',
-                            okType: 'danger',
-                            cancelText: '取消',
-                            onOk: async () => {
-                              await deleteDailyPlan(record.id);
-                              message.success('每日计划已删除');
-                              setRefresh((value) => value + 1);
-                            },
-                          })
-                        }
-                      >
-                        删除
-                      </Button>
-                    </>
-                  )}
-              </div>
-            </Card>
-          ))
-        ) : (
-          <Empty description="暂无每日计划" />
-        )}
-      </div>
+      )}
     </PageContainer>
   );
 }

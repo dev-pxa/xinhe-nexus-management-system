@@ -35,6 +35,12 @@ function data(route: Route, value: unknown) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/approval-center/feishu-reminders', (route) =>
+    data(route, false),
+  );
+  await page.route('**/api/approval-center/reminders/LEAVE/**', (route) =>
+    data(route, { enabled: false, revision: 0, records: [] }),
+  );
   await page.route('**/api/auth/current', (route) =>
     data(route, {
       id: 16,
@@ -142,6 +148,52 @@ test('审批人从单列表打开终审，确认日期后提交决定', async ({
     .poll(() => state.body)
     .toEqual({ approve: true, node: 'PENDING_FINAL', opinion: '' });
 });
+
+for (const width of [1280, 390]) {
+  test(`部门负责人未配置时，请假直接进入公司终审（${width}px）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    let submitted = false;
+    const directRequest = {
+      ...request,
+      endDate: request.startDate,
+      leaveDays: 1,
+      managerId: null,
+      managerName: '未配置',
+      managerActedAt: null,
+      managerComment: null,
+    };
+    await page.route(`**${endpoint}?**`, (route) => data(route, submitted ? [directRequest] : []));
+    await page.route(`**${endpoint}/preview?**`, (route) => data(route, {
+      days: days.slice(0, 1),
+      conflictDates: [],
+      managerName: directRequest.managerName,
+      finalReviewerName: directRequest.finalReviewerName,
+    }));
+    await page.route(`**${endpoint}`, (route) => {
+      submitted = true;
+      return data(route, { id: directRequest.id });
+    });
+    await page.route(`**${endpoint}/10`, (route) => data(route, {
+      ...directRequest,
+      days: days.slice(0, 1),
+      canReview: false,
+      canWithdraw: true,
+    }));
+
+    await page.goto(`${applications}?date=${request.startDate}`);
+    const form = page.getByRole('dialog', { name: '新建请假申请' });
+    await expect(form.getByText('直属上级初审 · 未配置')).toBeVisible();
+    await expect(form.getByText('公司顶层管理员终审 · 周管理员')).toBeVisible();
+    await form.getByLabel('假种').click();
+    await page.locator('.ant-select-dropdown').getByText('病假', { exact: true }).click();
+    await form.getByLabel('请假原因').fill(request.reason);
+    await form.getByRole('button', { name: '提交申请' }).click();
+    const progress = page.getByRole('dialog', { name: '请假申请详情' });
+    await expect(progress.getByText('直属上级初审 · 未配置 · 已跳过')).toBeVisible();
+    await expect(progress.getByText('公司顶层管理员终审 · 周管理员 · 待审批')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
 
 test('个人考勤及详情显示具体假种并保留个人假和公司假标签', async ({ page }) => {
   await page.route('**/api/oa/attendance/rules/my-schedule?**', (r) =>

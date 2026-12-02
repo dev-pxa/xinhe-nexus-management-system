@@ -313,7 +313,7 @@ declare namespace ManagementAPI {
     reviewerName?: string;
     preview?: boolean;
     reviewerPositionName?: string;
-    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'SKIPPED';
     opinion?: string;
     actedAt?: string;
   };

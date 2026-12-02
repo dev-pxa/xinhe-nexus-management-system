@@ -2,11 +2,30 @@ import { expect, test } from '@playwright/test';
 import { approvalFixture } from './approval-fixture';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/login');
-  await page.getByPlaceholder('手机号或账号').fill('admin');
-  await page.getByPlaceholder('密码').fill('admin');
-  await page.getByRole('button', { name: '登录', exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await page.route('**/api/auth/current', (route) =>
+    route.fulfill({
+      json: {
+        code: 0,
+        data: {
+          id: 16,
+          username: 'expense-test',
+          name: '测试员工',
+          companyId: 1,
+          companyName: '测试公司',
+          roles: ['COMPANY_ADMIN'],
+          permissions: [],
+        },
+      },
+    }),
+  );
+  await page.route('**/api/approval-center/feishu-reminders', (route) =>
+    route.fulfill({ json: { code: 0, data: false } }),
+  );
+  await page.route('**/api/approval-center/reminders/EXPENSE/**', (route) =>
+    route.fulfill({
+      json: { code: 0, data: { enabled: false, revision: 0, records: [] } },
+    }),
+  );
 });
 
 const pendingClaim = {
@@ -65,6 +84,71 @@ const detailClaim = {
     },
   ],
 };
+
+for (const width of [1280, 390]) {
+  test(`报销仅可选今天或过去的日期，负责人未配置时提交终审（${width}px）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.clock.setFixedTime(new Date('2026-12-01T17:00:00Z'));
+    const approvalNodes = [
+      {
+        id: 701,
+        sequenceNo: 1,
+        nodeType: 'DEPARTMENT_MANAGER',
+        reviewerName: '未配置',
+        status: 'SKIPPED',
+      },
+      detailClaim.approvalNodes[1],
+    ];
+    let submitted = false;
+    let expenseDate = '2026-12-01';
+    await page.route('**/api/oa/expenses/88', (route) => {
+      if (route.request().method() === 'PUT') {
+        expenseDate = route.request().postDataJSON().items[0].expenseDate;
+      }
+      return route.fulfill({
+        json: {
+          code: 0,
+          data: {
+            ...detailClaim,
+            status: submitted ? 'REVIEWING' : 'DRAFT',
+            canReview: false,
+            canWithdraw: submitted,
+            attachments: [],
+            items: [{ ...detailClaim.items[0], expenseDate }],
+            approvalNodes: approvalNodes.map((node) => ({ ...node, preview: !submitted })),
+          },
+        },
+      });
+    });
+    await page.route('**/api/oa/expenses/88/submit', (route) => {
+      submitted = true;
+      return route.fulfill({ json: { code: 0, data: null } });
+    });
+    await page.route('**/api/oa/expenses/mine', (route) =>
+      route.fulfill({ json: { code: 0, data: [] } }),
+    );
+
+    await page.goto('/oa/expense/88');
+    await expect(page.getByText(/直属部门负责人审批：未配置/)).toBeVisible();
+    const date = page.getByLabel('费用日期');
+    await date.click();
+    const cell = (day: number) => page.locator(`.ant-picker-cell[title="2026-12-0${day}"]`);
+    await expect(cell(3)).toHaveClass(/ant-picker-cell-disabled/);
+    await expect(cell(2)).not.toHaveClass(/ant-picker-cell-disabled/);
+    await expect(cell(1)).not.toHaveClass(/ant-picker-cell-disabled/);
+    await cell(2).click();
+    await expect(date).toHaveValue('2026-12-02');
+
+    await page.getByRole('button', { name: /^提\s*交$/ }).click();
+    await expect(page.getByText('待最终审批', { exact: true })).toBeVisible();
+    expect(expenseDate).toBe('2026-12-02');
+    await expect(page.getByText('已跳过', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '撤回报销' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.getByRole('button', { name: '返回列表' }).click();
+    await expect(page).toHaveURL(/\/oa\/expense$/);
+  });
+}
 
 test('待审批列表只提供去审核，详情支持附件预览和必填驳回原因', async ({
   page,

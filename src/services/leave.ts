@@ -38,6 +38,7 @@ export type LeaveRequest = {
   leaveDays: number;
   reason: string;
   status: LeaveStatus;
+  managerId?: number | null;
   managerName: string;
   managerActedAt?: string;
   managerComment?: string;
