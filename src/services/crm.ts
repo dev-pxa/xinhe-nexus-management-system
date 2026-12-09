@@ -190,6 +190,7 @@ export type DailyPlanItemDetail = DailyPlanItemSummary & {
 };
 
 export type DailyPlanItemInput = {
+  planDate?: string;
   name: string;
   priority?: DailyPlanPriority | null;
   contentHtml: string;

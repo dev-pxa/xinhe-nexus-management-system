@@ -337,6 +337,7 @@ export default defineConfig({
           component: './PermissionConfig',
         },
         { name: '系统设置', path: '/system/settings', component: './SystemSettings', access: 'isCompanyAdmin' },
+        { name: '助手模型设置', path: '/system/ai-model', component: './AiModelSettings', access: 'isPlatformAdmin' },
         { name: '飞书账号绑定', path: '/system/feishu-bindings', component: './FeishuBindings', access: 'isPlatformAdmin' },
         { name: '用户管理', path: '/system/users', component: './User' },
         {

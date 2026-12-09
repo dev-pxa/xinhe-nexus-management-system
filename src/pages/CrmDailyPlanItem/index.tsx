@@ -18,6 +18,7 @@ import {
   Alert,
   Button,
   Card,
+  DatePicker,
   Form,
   Input,
   message,
@@ -30,6 +31,7 @@ import {
   theme,
   Typography,
 } from 'antd';
+import dayjs from 'dayjs';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import PlanHeader from '../CrmPlans/PlanHeader';
@@ -285,8 +287,10 @@ function DailyPlanItemForm({
     employees: Option[];
   }>();
   const assignmentEnabled = Form.useWatch('assignmentEnabled', form);
+  const selectedDate = Form.useWatch('planDate', form);
   const originalContent = htmlToPlainText(item?.contentHtml || '');
   const initialValues: PlanForm = {
+    planDate: period === 'daily' ? item?.planDate || businessDate() : undefined,
     name: item?.name || '',
     priority: item?.priority || undefined,
     content: originalContent,
@@ -394,7 +398,13 @@ function DailyPlanItemForm({
           return;
         }
         message.success('计划项已保存');
-        history.replace(listPath + search);
+        const query = new URLSearchParams(search);
+        if (period === 'daily' && fields.planDate && fields.planDate !== item.planDate) {
+          const [year, month] = fields.planDate.split('-');
+          query.set('year', year);
+          query.set('month', String(Number(month)));
+        }
+        history.replace(listPath + '?' + query.toString());
       } else {
         const response = await addPlanItem(period, input);
         if (response.code !== 0 || !response.data) {
@@ -438,9 +448,7 @@ function DailyPlanItemForm({
   };
 
   const carryoverLabel = item && planCarryoverLabel(period, item);
-  const date = item
-    ? planDisplayDate(item)
-    : planPeriodStart(period, businessDate());
+  const date = selectedDate || (item ? planDisplayDate(item) : planPeriodStart(period, businessDate()));
 
   return (
     <Card className={workspace.arrive}>
@@ -482,6 +490,20 @@ function DailyPlanItemForm({
             >
               <Input placeholder="请输入计划名称" maxLength={120} />
             </Form.Item>
+            {period === 'daily' && (
+              <Form.Item
+                name="planDate"
+                label="计划日期"
+                getValueProps={(value?: string) => ({ value: value ? dayjs(value) : null })}
+                normalize={(value) => value?.format('YYYY-MM-DD')}
+                rules={[{ required: true, message: '请选择计划日期' }]}
+              >
+                <DatePicker
+                  allowClear={false}
+                  disabledDate={(day) => day.format('YYYY-MM-DD') < businessDate() && day.format('YYYY-MM-DD') !== item?.planDate}
+                />
+              </Form.Item>
+            )}
             <Form.Item name="priority" label="级别">
               <Select
                 allowClear
