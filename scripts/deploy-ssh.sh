@@ -135,7 +135,17 @@ for attempt in $(seq 1 3); do
   sleep 15
 done
 docker compose --env-file .env ps
-curl -fsS "http://127.0.0.1:${WEB_PORT}/" >/dev/null
+for attempt in $(seq 1 12); do
+  if curl -fsS --connect-timeout 2 --max-time 5 "http://127.0.0.1:${WEB_PORT}/" >/dev/null; then
+    echo "Web health check passed on attempt $attempt."
+    break
+  fi
+  if [[ "$attempt" == 12 ]]; then
+    echo "Web health check failed after 12 attempts." >&2
+    exit 1
+  fi
+  sleep 2
+done
 REMOTE
 
 echo "Deploy completed: http://${SSH_HOST}:18080"
