@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/approval-center/feishu-reminders', (r) =>
+    r.fulfill({ json: { code: 0, data: false } }),
+  );
+  await page.route('**/api/ai/conversations', (r) =>
+    r.fulfill({ json: { code: 0, data: [] } }),
+  );
+});
+
 const a = {
   id: 11,
   companyId: 1,
@@ -69,31 +78,18 @@ for (const viewport of [
     await page.goto('/dashboard');
     const menu = page.getByRole('button', { name: '账号菜单', exact: true });
     await expect(menu).toContainText(a.companyName);
-    if (viewport.width === 390) {
-      await expect
-        .poll(() =>
-          menu.evaluate((element) => {
-            const box = element.getBoundingClientRect();
-            return {
-              right: Math.round(window.innerWidth - box.right),
-              height: Math.round(box.height),
-            };
-          }),
-        )
-        .toEqual({ right: 16, height: 44 });
-    } else {
-      await expect
-        .poll(() =>
-          menu.evaluate((element) => {
-            const box = element.getBoundingClientRect();
-            const sidebar = element.closest('aside')!.getBoundingClientRect();
-            return [
-              Math.round(box.left - sidebar.left),
-              Math.round(sidebar.right - box.right),
-            ];
-          }),
-        )
-        .toEqual([12, 12]);
+    await expect
+      .poll(() =>
+        menu.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return {
+            right: Math.round(window.innerWidth - box.right),
+            height: Math.round(box.height),
+          };
+        }),
+      )
+      .toEqual({ right: viewport.width === 390 ? 16 : 24, height: 44 });
+    if (viewport.width !== 390) {
       await page.screenshot({
         path: testInfo.outputPath('account-entry-desktop.png'),
       });

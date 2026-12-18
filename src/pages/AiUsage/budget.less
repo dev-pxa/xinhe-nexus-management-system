@@ -1,0 +1,258 @@
+.ai-usage.budget-page {
+  .usage-heading {
+    padding: 3px 5px;
+  }
+  .usage-heading small {
+    font-size: 15px;
+  }
+  .budget-metrics,
+  .budget-panels {
+    display: grid;
+    gap: 14px;
+  }
+  .budget-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    .usage-box {
+      padding: 16px 20px !important;
+      gap: 6px;
+    }
+    small {
+      font-size: 15px;
+    }
+    strong {
+      font-size: clamp(21px, 1.85vw, 29px);
+      line-height: 1.35;
+    }
+    .usage-box:first-child {
+      background: linear-gradient(115deg, #e1efff, #f7fbff) !important;
+      border-color: #c5dfff !important;
+      strong {
+        color: var(--blue);
+      }
+    }
+  }
+  .budget-panels {
+    grid-template-columns: minmax(348px, 4fr) minmax(0, 7fr);
+    > .usage-box {
+      padding: 18px 20px !important;
+    }
+  }
+  .budget-summary {
+    grid-template-rows: auto 1fr auto;
+    gap: 16px;
+  }
+  .budget-balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 14px;
+    > div:last-child {
+      min-width: 0;
+    }
+    strong {
+      display: block;
+      font-size: 20px;
+    }
+    strong + small {
+      margin-top: 10px;
+    }
+    .ant-progress {
+      flex: none;
+    }
+    .ant-progress-text {
+      display: grid;
+      gap: 3px;
+      place-content: center;
+    }
+    .ant-progress-text strong {
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    .ant-progress-text small {
+      margin: 0;
+    }
+  }
+  .budget-trend {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    .usage-trend {
+      display: contents;
+    }
+    .usage-legend {
+      justify-content: flex-end;
+      align-self: center;
+    }
+    .usage-plot,
+    .plot-info,
+    .plot-empty,
+    .ant-empty {
+      grid-column: 1/-1;
+    }
+    .usage-plot {
+      min-height: 212px;
+    }
+    .ant-empty {
+      align-self: center;
+    }
+  }
+  .company-budgets {
+    padding: 16px 20px !important;
+    .ant-input-affix-wrapper {
+      width: 208px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 15px;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid #e6edf7;
+    }
+    thead th {
+      font-weight: 500;
+      color: #51678a;
+      background: #f3f7fe;
+      font-size: 14px;
+    }
+    th:first-child {
+      width: 22%;
+    }
+    th:nth-child(4) {
+      width: 23%;
+    }
+    td:last-child,
+    th:last-child {
+      width: 106px;
+      text-align: right;
+    }
+    tr:last-child td,
+    tr:last-child th {
+      border-bottom: 0;
+    }
+    tbody tr:hover {
+      background: #f7faff;
+    }
+    .ant-btn {
+      padding-inline: 0;
+    }
+  }
+  .budget-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .budget-bar i {
+    width: 54%;
+    height: 7px;
+    background: #e8eef9;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .budget-bar span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .ai-usage.budget-page {
+    .budget-panels {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .budget-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .budget-metrics .usage-box,
+    .budget-panels > .usage-box,
+    .company-budgets {
+      padding: 14px !important;
+    }
+    .budget-metrics small {
+      font-size: 13px;
+    }
+    .budget-metrics strong {
+      font-size: 20px;
+    }
+    .budget-balance .ant-progress {
+      zoom: 0.83;
+    }
+    .budget-balance strong {
+      font-size: 18px;
+    }
+    .budget-balance .ant-progress-text small {
+      font-size: 15px;
+    }
+    .company-budgets {
+      .ant-input-affix-wrapper {
+        width: min(56%, 190px);
+      }
+      table,
+      tbody {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid #e0e9f6;
+      }
+      th:first-child,
+      td:last-child,
+      td {
+        width: auto;
+        border: 0;
+        padding: 0;
+        align-self: center;
+      }
+      td:last-child {
+        grid-area: 1/2;
+      }
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+    }
+  }
+}
+@media (max-width: 760px) {
+  .ai-usage.budget-page .usage-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    .ant-btn {
+      width: auto;
+    }
+    small {
+      text-align: right;
+      font-size: 14px;
+    }
+  }
+}
+@media (max-width: 370px) {
+  .ai-usage.budget-page {
+    .budget-balance .ant-progress {
+      zoom: 0.7;
+    }
+    .budget-balance strong,
+    .budget-metrics strong {
+      font-size: 16px;
+    }
+    .budget-trend {
+      grid-template-columns: minmax(0, 1fr);
+      .usage-legend {
+        justify-content: flex-start;
+      }
+    }
+  }
+}

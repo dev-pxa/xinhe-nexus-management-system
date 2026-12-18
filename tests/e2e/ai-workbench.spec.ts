@@ -165,9 +165,15 @@ for (const width of [1280, 390]) {
     expect(submits).toBe(1);
     await page.reload();
     await expect(page.getByText('请核对后创建计划项')).toBeVisible();
-    await expect(page.getByRole('button', { name: '提交资料' })).toBeDisabled();
-    if (width === 390)
-      await page.getByRole('button', { name: '历史会话' }).click();
+    await expect(page.getByRole('button', { name: '提交资料' })).toHaveCount(0);
+    await expect(page.getByText('历史卡片 · 仅供查看')).toBeVisible();
+    await page.locator('.aui-summary').click();
+    await expect(page.getByRole('button', { name: '提交资料' })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: '计划名称' })).toHaveCount(
+      0,
+    );
+    expect(submits).toBe(1);
+    await page.getByRole('button', { name: '历史会话' }).click();
     await page.getByRole('button', { name: '新会话', exact: true }).click();
     await expect(
       page.getByRole('heading', { name: '你好，我是芯河助手' }),
@@ -370,12 +376,8 @@ for (const width of [1440, 390]) {
       });
     });
     await page.goto('/dashboard');
-    const historyPanel =
-      width === 390
-        ? page.getByRole('dialog', { name: '历史会话' })
-        : page.locator('.ai-side');
-    if (width === 390)
-      await page.getByRole('button', { name: '历史会话', exact: true }).click();
+    const historyPanel = page.getByRole('dialog', { name: '历史会话' });
+    await page.getByRole('button', { name: '历史会话', exact: true }).click();
     for (const day of ['今天', '昨天', '前天'])
       await expect(
         historyPanel.getByRole('button', { name: new RegExp(day) }),
@@ -411,8 +413,7 @@ for (const width of [1440, 390]) {
     const clear = page.getByRole('dialog', { name: '清空全部历史会话？' });
     await expect(clear).toContainText('3 条会话');
     await clear.getByRole('button', { name: '清空历史' }).click();
-    if (width === 390)
-      await page.getByRole('button', { name: '历史会话', exact: true }).click();
+    await page.getByRole('button', { name: '历史会话', exact: true }).click();
     await expect(historyPanel.getByText('暂无历史对话')).toBeVisible();
     await expect(
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -424,27 +425,77 @@ for (const width of [1440, 390]) {
   test('选择记录、全选和取消全选 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await login(page);
-    await page.addInitScript(() => localStorage.setItem('xinhe.ai.8.2', 'picker'));
-    const options = [{ label: '跟进样品 · 未完成', value: '12' }, { label: '安排回访 · 已完成', value: '24' }];
+    await page.addInitScript(() =>
+      localStorage.setItem('xinhe.ai.8.2', 'picker'),
+    );
+    const options = [
+      { label: '跟进样品 · 未完成', value: '12' },
+      { label: '安排回访 · 已完成', value: '24' },
+    ];
     const message: Message = {
-      schemaVersion: 1, id: 'select', role: 'assistant', conversationId: 'picker', taskId: 'task',
-      createdAt: new Date().toISOString(), revision: 1,
+      schemaVersion: 1,
+      id: 'select',
+      role: 'assistant',
+      conversationId: 'picker',
+      taskId: 'task',
+      createdAt: new Date().toISOString(),
+      revision: 1,
       blocks: [
-        { type: 'form', id: 'choices', fallback: '选择记录', fields: [
-          { key: 'targets', label: '选择计划项', kind: 'select', multiple: true, appearance: 'rows', required: true, options },
-        ], values: {} },
-        { type: 'actions', id: 'buttons', fallback: '操作', actionIds: ['chooseTargets'] },
+        {
+          type: 'form',
+          id: 'choices',
+          fallback: '选择记录',
+          fields: [
+            {
+              key: 'targets',
+              label: '选择计划项',
+              kind: 'select',
+              multiple: true,
+              appearance: 'rows',
+              required: true,
+              options,
+            },
+          ],
+          values: {},
+        },
+        {
+          type: 'actions',
+          id: 'buttons',
+          fallback: '操作',
+          actionIds: ['chooseTargets'],
+        },
       ],
-      actions: [{ id: 'chooseTargets', kind: 'command', label: '继续', handle: 'test', formIds: ['choices'] }],
+      actions: [
+        {
+          id: 'chooseTargets',
+          kind: 'command',
+          label: '继续',
+          handle: 'test',
+          formIds: ['choices'],
+        },
+      ],
     };
     let submitted: unknown;
     await page.route('**/api/ai/**', (r) => {
       const path = new URL(r.request().url()).pathname;
       let data: unknown = { messages: [message], activeRunId: null };
-      if (path.endsWith('/conversations')) data = [{ id: 'picker', title: '选择记录' }];
+      if (path.endsWith('/conversations'))
+        data = [{ id: 'picker', title: '选择记录' }];
       if (path.endsWith('/actions')) {
         submitted = r.request().postDataJSON().inputs.choices.targets;
-        data = { ...message, id: 'next', blocks: [{ id: 'ok', type: 'text', text: '已选 1 条', fallback: '已选 1 条' }], actions: [] };
+        data = {
+          ...message,
+          id: 'next',
+          blocks: [
+            {
+              id: 'ok',
+              type: 'text',
+              text: '已选 1 条',
+              fallback: '已选 1 条',
+            },
+          ],
+          actions: [],
+        };
       }
       return r.fulfill({ json: { code: 0, data } });
     });
@@ -457,5 +508,156 @@ for (const width of [1440, 390]) {
     await expect(page.getByText('已选 1 / 2')).toBeVisible();
     await page.getByRole('button', { name: /^继\s*续$/ }).click();
     await expect.poll(() => submitted).toEqual(['24']);
+  });
+}
+
+for (const width of [1280, 390]) {
+  test('发送响应只清理已发送的输入 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await login(page);
+    let release!: () => void;
+    const waitForResponse = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let posts = 0;
+    const thread = {
+      id: 'existing',
+      title: '之前的计划',
+      updatedAtMs: Date.now(),
+    };
+    await page.route('**/api/ai/**', async (route) => {
+      const { pathname } = new URL(route.request().url());
+      const ok = (data: unknown) => route.fulfill({ json: { code: 0, data } });
+      if (pathname.endsWith('/conversations')) return ok([thread]);
+      if (pathname.endsWith('/messages')) {
+        if (route.request().method() === 'GET')
+          return ok({ messages: [], activeRunId: null });
+        posts++;
+        await waitForResponse;
+        return ok({ runId: 'r', taskId: 't' });
+      }
+      return route.fulfill({ contentType: 'text/event-stream', body: '' });
+    });
+    await page.goto('/dashboard');
+    const composer = page.getByRole('textbox', { name: '对话输入' });
+    const send = page.getByRole('button', { name: '发送消息' });
+    await expect(
+      page.getByRole('button', { name: '新建对话', exact: true }),
+    ).toBeEnabled();
+    await composer.fill('空白会话草稿');
+    await page.getByRole('button', { name: '历史会话', exact: true }).click();
+    await page
+      .getByRole('dialog', { name: '历史会话' })
+      .getByRole('button', { name: thread.title, exact: true })
+      .click();
+    await expect(composer).toHaveValue('');
+    await composer.fill('密码是test-only-123');
+    await send.click();
+    await expect(page.getByRole('alert')).toContainText('请移除密码');
+    expect(posts).toBe(0);
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem('xinhe.ai.8.2.input.existing'),
+      ),
+    ).toBeNull();
+    await composer.fill('第一条');
+    await send.click();
+    await expect.poll(() => posts).toBe(1);
+    await composer.fill('第二条');
+    release();
+    await expect(send).toBeEnabled();
+    await expect(composer).toHaveValue('第二条');
+    await page.getByRole('button', { name: '新建对话', exact: true }).click();
+    await expect(composer).toHaveValue('空白会话草稿');
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+  });
+
+  test('创建会话期间编辑的草稿迁移到新会话 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await login(page);
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let creating = false;
+    await page.route('**/api/ai/**', async (route) => {
+      const { pathname } = new URL(route.request().url());
+      const ok = (data: unknown) => route.fulfill({ json: { code: 0, data } });
+      if (pathname.endsWith('/conversations')) {
+        if (route.request().method() === 'GET') return ok([]);
+        creating = true;
+        await pending;
+        return ok({ id: 'created' });
+      }
+      if (pathname.endsWith('/messages'))
+        return ok(
+          route.request().method() === 'GET'
+            ? { messages: [], activeRunId: null }
+            : { runId: 'r', taskId: 't' },
+        );
+      return route.fulfill({ contentType: 'text/event-stream', body: '' });
+    });
+    await page.goto('/dashboard');
+    const composer = page.getByRole('textbox', { name: '对话输入' });
+    const send = page.getByRole('button', { name: '发送消息' });
+    await expect(
+      page.getByRole('button', { name: '新建对话', exact: true }),
+    ).toBeEnabled();
+    await composer.fill('Token 是什么？');
+    await send.click();
+    await expect.poll(() => creating).toBe(true);
+    await composer.fill('请帮我查本周用量');
+    release();
+    await expect(send).toBeEnabled();
+    await expect(composer).toHaveValue('请帮我查本周用量');
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem('xinhe.ai.8.2.input.created'),
+      ),
+    ).toBe('请帮我查本周用量');
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('xinhe.ai.8.2.input.')),
+    ).toBeNull();
+  });
+
+  test('会话被其他窗口删除后结束重连 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await login(page);
+    await page.addInitScript(() =>
+      localStorage.setItem('xinhe.ai.8.2', 'removed'),
+    );
+    let polls = 0,
+      streams = 0;
+    await page.route('**/api/ai/**', async (route) => {
+      const { pathname } = new URL(route.request().url());
+      const ok = (data: unknown) => route.fulfill({ json: { code: 0, data } });
+      if (pathname.endsWith('/conversations'))
+        return ok([
+          { id: 'removed', title: '即将删除', updatedAtMs: Date.now() },
+        ]);
+      if (pathname.endsWith('/messages') && ++polls === 1)
+        return ok({ messages: [], activeRunId: 'lost' });
+      if (pathname.endsWith('/events')) streams++;
+      return route.fulfill({
+        status: 404,
+        json: { code: 404, message: '找不到这段对话' },
+      });
+    });
+    await page.goto('/dashboard');
+    await expect(
+      page.getByRole('alert').filter({ hasText: '该会话已删除' }),
+    ).toBeVisible();
+    await page.getByRole('textbox', { name: '对话输入' }).fill('可以继续发送');
+    await expect(page.getByRole('button', { name: '发送消息' })).toBeEnabled();
+    expect(
+      await page.evaluate(() => localStorage.getItem('xinhe.ai.8.2')),
+    ).toBeNull();
+    await page.waitForTimeout(1450);
+    expect({ polls, streams }).toEqual({ polls: 2, streams: 1 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
   });
 }

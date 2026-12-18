@@ -4,7 +4,9 @@ import { getCurrentUser } from '@/services/auth';
 import {
   getAuthenticatedUser,
   isApprovalDetailPath,
+  leaveStaleAccount,
   setAuthenticatedUser,
+  watchAccountScope,
 } from '@/services/authState';
 import {
   beginFeishu,
@@ -12,7 +14,7 @@ import {
   inFeishu,
   takeFeishuLanding,
 } from '@/services/feishu';
-import { BookOutlined } from '@ant-design/icons';
+import ManualLink from '@/components/ManualLink';
 import type { RequestConfig, RequestInterceptorAxios } from '@umijs/max';
 import { history, useModel } from '@umijs/max';
 import { Button, message, Result, Watermark } from 'antd';
@@ -109,7 +111,11 @@ export function onRouteChange({
 
 function goToPasswordLogin() {
   const path = window.location.pathname;
-  history.replace(isApprovalDetailPath(path) ? '/login?approval=' + encodeURIComponent(path) : '/login');
+  history.replace(
+    isApprovalDetailPath(path)
+      ? '/login?approval=' + encodeURIComponent(path)
+      : '/login',
+  );
 }
 
 function handleUnauthorized() {
@@ -126,6 +132,7 @@ function handleUnauthorized() {
 function CurrentUserWatermark({ children }: { children: ReactNode }) {
   const { initialState } = useModel('@@initialState');
   useEffect(() => watchAccountDrafts(), []);
+  useEffect(() => watchAccountScope(), []);
   useEffect(() => {
     const onRestore = (event: PageTransitionEvent) => {
       if (event.persisted && inFeishu()) beginFeishu();
@@ -179,6 +186,13 @@ export const request: RequestConfig = {
   errorConfig: {
     errorHandler: (error: any) => {
       if (
+        error?.response?.status === 409 &&
+        error.response.data?.message?.includes('登录账号已切换')
+      ) {
+        leaveStaleAccount();
+        return;
+      }
+      if (
         error?.response?.status === 401 &&
         !isPublicOnboardingUrl() &&
         !isPublicOnboardingPath(history.location.pathname)
@@ -200,6 +214,11 @@ export const request: RequestConfig = {
         );
         return;
       }
+      if (/^\/api\/ai\/conversations\/[^/]+\/draft$/.test(error?.config?.url || '')) return;
+      // The assistant verifies ambiguous writes and renders the authoritative result inline.
+      if (/^\/api\/ai\/(tasks\/[^/]+\/actions|conversations\/[^/]+\/actions\/[^/]+(?:\/recheck)?)$/.test(error?.config?.url || '')) return;
+      // The usage dashboard handles failed reads with an inline retry.
+      if (error?.config?.url === '/api/ai/usage' && error.config.method === 'post') return;
       message.error(error?.response?.data?.message || '请求失败，请稍后重试');
     },
   },
@@ -210,6 +229,8 @@ export const layout = ({
 }: {
   initialState?: { currentUser?: API.UserInfo };
 }) => ({
+  // Keep route access, session handling and account watermark, without the ERP chrome.
+  pure: /^\/(?:dashboard|system\/ai-(?:usage(?:\/budget)?|model))\/?$/.test(history.location.pathname),
   unAccessible: inFeishu() ? (
     <Result
       status="403"
@@ -217,19 +238,7 @@ export const layout = ({
       extra={<Button onClick={() => beginFeishu()}>重新选择公司</Button>}
     />
   ) : undefined,
-  links: [
-    <a
-      className="manual-sider-link"
-      href="https://ncnpzim27ujc.feishu.cn/wiki/CGWswkJInix5nOkYUaXcX3oonHe?from=from_copylink"
-      target="_blank"
-      rel="noreferrer"
-      aria-label="打开操作手册"
-      title="打开操作手册"
-    >
-      <BookOutlined />
-      <span>操作手册</span>
-    </a>,
-  ],
+  links: [<ManualLink key="manual" />],
   logo: false,
   title: '芯河智枢',
   menu: { locale: false },

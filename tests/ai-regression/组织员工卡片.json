@@ -1,0 +1,815 @@
+{
+  "ORG01": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "员工查询",
+        "fallback": "员工查询",
+        "subtitle": "广州分部 / 仓储组 · 共 1 人"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "部门负责人",
+            "value": "总公司管理员"
+          },
+          {
+            "label": "统计范围",
+            "value": "本部门直属成员"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "rows": [
+          {
+            "id": "row-0",
+            "tags": [
+              {
+                "tone": "success",
+                "label": "已启用"
+              }
+            ],
+            "cells": {},
+            "title": "陈晨",
+            "actionIds": [],
+            "description": "仓储组 · 验收岗位1"
+          }
+        ],
+        "type": "records",
+        "columns": [],
+        "fallback": "没有匹配员工",
+        "emptyText": "没有匹配员工",
+        "appearance": "list"
+      }
+    ],
+    "actions": []
+  },
+  "ORG02": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "选择员工",
+        "fallback": "选择员工",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "choice",
+        "type": "form",
+        "fields": [
+          {
+            "key": "value",
+            "kind": "select",
+            "label": "核对姓名、部门和手机尾号",
+            "options": [
+              {
+                "label": "陈晨 · 仓储组 · 验收岗位1 · 尾号 9901",
+                "value": "4"
+              },
+              {
+                "label": "陈晨 · 采购组 · 验收岗位2 · 尾号 9902",
+                "value": "5"
+              }
+            ],
+            "multiple": false,
+            "required": true,
+            "appearance": "rows"
+          }
+        ],
+        "values": {},
+        "fallback": "请补充信息"
+      },
+      {
+        "id": "fixture-2",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "choose",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "choose",
+        "kind": "command",
+        "label": "下一步",
+        "style": "primary",
+        "handle": "test-choose",
+        "formIds": [
+          "choice"
+        ]
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG03": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "核对调岗信息",
+        "fallback": "核对调岗信息",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "陈晨 · 尾号 9901"
+          },
+          {
+            "label": "部门",
+            "value": "采购组",
+            "previous": "仓储组"
+          },
+          {
+            "label": "岗位",
+            "value": "验收岗位2",
+            "previous": "验收岗位1"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "tone": "warning",
+        "type": "notice",
+        "title": "每人只有一个岗位，原岗位权限会被替换，个人额外权限保留。",
+        "fallback": "每人只有一个岗位，原岗位权限会被替换，个人额外权限保留。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "调整部门与岗位？",
+          "okText": "确认调岗",
+          "content": "将陈晨 · 尾号 9901调至采购组 · 验收岗位2。每人只有一个岗位，原岗位权限会被替换，个人额外权限保留。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG04": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "tone": "success",
+        "type": "status",
+        "title": "已完成：调整部门与岗位",
+        "fallback": "已完成：调整部门与岗位"
+      },
+      {
+        "id": "fixture-1",
+        "icon": "employee",
+        "type": "heading",
+        "title": "办理结果",
+        "fallback": "办理结果",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-2",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "陈晨 · 尾号 9901"
+          },
+          {
+            "label": "部门",
+            "value": "采购组"
+          },
+          {
+            "label": "岗位",
+            "value": "验收岗位2"
+          }
+        ],
+        "fallback": "核对信息"
+      }
+    ],
+    "actions": []
+  },
+  "ORG05": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "新建入职人员，生成入职链接",
+        "fallback": "新建入职人员，生成入职链接",
+        "subtitle": "请核对入职信息"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "姓名",
+            "value": "夏雨"
+          },
+          {
+            "label": "岗位 · 部门",
+            "value": "验收岗位1 · 仓储组"
+          },
+          {
+            "label": "有效期",
+            "value": "7 天"
+          },
+          {
+            "label": "目标公司",
+            "value": "广州分部"
+          },
+          {
+            "label": "下一步",
+            "value": "新人通过链接填写资料并提交后才会创建账号"
+          }
+        ],
+        "fallback": "操作摘要"
+      },
+      {
+        "id": "fixture-2",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "生成入职链接",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "生成入职链接？",
+          "okText": "确认生成",
+          "content": "仅为「夏雨」生成入职链接，不会直接创建用户。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG08": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "停用员工账号",
+        "fallback": "停用员工账号",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "夏雨 · 尾号 9761"
+          },
+          {
+            "label": "当前岗位",
+            "value": "仓储组 · 验收岗位1"
+          },
+          {
+            "label": "账号状态",
+            "value": "已停用",
+            "previous": "已启用"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "tone": "warning",
+        "type": "notice",
+        "title": "该员工将无法登录，已有业务记录会保留。",
+        "fallback": "该员工将无法登录，已有业务记录会保留。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "停用员工账号？",
+          "okText": "确认停用",
+          "content": "夏雨 · 尾号 9761。该员工将无法登录，已有业务记录会保留。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG10": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "启用员工账号",
+        "fallback": "启用员工账号",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "夏雨 · 尾号 9761"
+          },
+          {
+            "label": "当前岗位",
+            "value": "仓储组 · 验收岗位1"
+          },
+          {
+            "label": "账号状态",
+            "value": "已启用",
+            "previous": "已停用"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "tone": "warning",
+        "type": "notice",
+        "title": "员工将可以使用原岗位和已有权限登录。",
+        "fallback": "员工将可以使用原岗位和已有权限登录。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "启用员工账号？",
+          "okText": "确认启用",
+          "content": "夏雨 · 尾号 9761。员工将可以使用原岗位和已有权限登录。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG12": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "设置部门负责人",
+        "fallback": "设置部门负责人",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "夏雨 · 尾号 9761"
+          },
+          {
+            "label": "部门",
+            "value": "广州分部 / 仓储组"
+          },
+          {
+            "label": "负责人",
+            "value": "夏雨",
+            "previous": "总公司管理员"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "tone": "warning",
+        "type": "notice",
+        "title": "由所选员工个人负责，替换原负责人及负责人岗位设置，可能影响管理范围和后续审批。",
+        "fallback": "由所选员工个人负责，替换原负责人及负责人岗位设置，可能影响管理范围和后续审批。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "设置部门负责人？",
+          "okText": "确认设置",
+          "content": "将夏雨 · 尾号 9761设为仓储组负责人。由所选员工个人负责，替换原负责人及负责人岗位设置，可能影响管理范围和后续审批。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG14": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "追加岗位权限",
+        "fallback": "追加岗位权限",
+        "subtitle": "广州分部"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "员工",
+            "value": "夏雨 · 尾号 9761"
+          },
+          {
+            "label": "当前岗位",
+            "value": "仓储组 · 验收岗位1"
+          },
+          {
+            "label": "权限来源",
+            "value": "采购组 · 验收岗位2"
+          },
+          {
+            "label": "有效权限",
+            "value": "3 项",
+            "previous": "2 项"
+          },
+          {
+            "label": "新增权限",
+            "value": "创建每日计划"
+          }
+        ],
+        "fallback": "核对信息"
+      },
+      {
+        "id": "fixture-2",
+        "tone": "warning",
+        "type": "notice",
+        "title": "只追加上列个人权限，原岗位保持不变。来源岗位后续修改时，个人权限不会自动调整。",
+        "fallback": "只追加上列个人权限，原岗位保持不变。来源岗位后续修改时，个人权限不会自动调整。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "追加岗位权限？",
+          "okText": "确认授权",
+          "content": "为夏雨 · 尾号 9761追加采购组 · 验收岗位2的权限。只追加上列个人权限，原岗位保持不变。来源岗位后续修改时，个人权限不会自动调整。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "update": "replace",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "update": "replace",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG16": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "icon": "employee",
+        "type": "heading",
+        "title": "修改当前公司用户资料",
+        "fallback": "修改当前公司用户资料",
+        "subtitle": "请核对后提交"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "当前记录",
+            "value": "夏雨"
+          },
+          {
+            "label": "所在岗位",
+            "value": "仓储组 · 验收岗位1"
+          },
+          {
+            "label": "手机尾号",
+            "value": "9761"
+          },
+          {
+            "label": "联系电话",
+            "value": "138****9762",
+            "previous": "138****9761"
+          }
+        ],
+        "fallback": "操作摘要"
+      },
+      {
+        "id": "fixture-2",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "confirm",
+        "kind": "command",
+        "label": "确认提交",
+        "style": "primary",
+        "handle": "test-confirm",
+        "confirm": {
+          "tone": "warning",
+          "title": "修改当前公司用户资料？",
+          "okText": "确认修改",
+          "content": "将更新员工资料，修改手机号会改变登录账号。",
+          "cancelText": "取消"
+        },
+        "formIds": []
+      },
+      {
+        "id": "cancel",
+        "kind": "command",
+        "label": "取消",
+        "style": "secondary",
+        "handle": "test-cancel",
+        "formIds": []
+      },
+      {
+        "id": "resume",
+        "kind": "command",
+        "label": "继续这份草稿",
+        "style": "secondary",
+        "handle": "test-resume",
+        "formIds": []
+      }
+    ]
+  },
+  "ORG06": {
+    "blocks": [
+      {
+        "id": "fixture-0",
+        "tone": "success",
+        "type": "status",
+        "title": "已完成：生成入职链接",
+        "fallback": "已完成：生成入职链接"
+      },
+      {
+        "id": "fixture-1",
+        "type": "facts",
+        "items": [
+          {
+            "label": "姓名",
+            "value": "夏雨"
+          },
+          {
+            "label": "部门",
+            "value": "仓储组"
+          },
+          {
+            "label": "岗位",
+            "value": "验收岗位1"
+          },
+          {
+            "label": "有效期",
+            "value": "7 天"
+          },
+          {
+            "label": "入职状态",
+            "value": "待新人填写，尚未创建账号"
+          }
+        ],
+        "fallback": "入职邀请"
+      },
+      {
+        "id": "fixture-2",
+        "text": "请将链接单独发给新人，由本人填写并提交入职资料。",
+        "type": "text",
+        "fallback": "请将链接单独发给新人，由本人填写并提交入职资料。"
+      },
+      {
+        "id": "fixture-3",
+        "type": "actions",
+        "fallback": "操作",
+        "actionIds": [
+          "copyInvitation"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "copyInvitation",
+        "kind": "navigate",
+        "label": "复制入职链接",
+        "params": {
+          "id": "123"
+        },
+        "routeKey": "onboarding.copy"
+      }
+    ]
+  }
+}

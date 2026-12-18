@@ -29,7 +29,7 @@ import styles from '../crmPlanMobile.less';
 
 const followupMethodLabels: Record<string, string> = {
   VISIT: '拜访',
-  PHONE: '历史记录·电话',
+  PHONE: '电话',
   WECHAT: '历史记录·微信',
   ONLINE: '线上',
   OTHER: '其他',
@@ -130,6 +130,7 @@ export default function CrmCustomerFollowupsPage() {
               <Select
                 options={[
                   ['VISIT', '拜访'],
+                  ['PHONE', '电话'],
                   ['ONLINE', '线上'],
                   ['OTHER', '其他'],
                 ].map(([value, label]) => ({ value, label }))}
@@ -229,6 +230,7 @@ export default function CrmCustomerFollowupsPage() {
                     size={8}
                     style={{ width: '100%' }}
                   >
+                    {item.correctionOfId && <Tag color="gold">已更正 · 原沟通时间保留</Tag>}
                     <FollowupField label="沟通内容" value={item.content} />
                     {item.customerFeedback && (
                       <FollowupField

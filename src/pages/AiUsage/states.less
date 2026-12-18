@@ -1,0 +1,296 @@
+.ai-usage {
+  .usage-heading {
+    .ant-select-disabled .ant-select-selector,
+    .ant-btn:disabled {
+      background: #f8faff !important;
+      color: #617591 !important;
+    }
+    .usage-pending {
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 12px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #cee0ff;
+      border-top-color: #176aff;
+      animation: usage-rotate 0.85s linear infinite;
+    }
+  }
+  .usage-placeholder {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    color: #546887;
+    i {
+      display: block;
+      background: #eaf1fb;
+      border-radius: 5px;
+    }
+    .usage-box {
+      position: relative;
+      overflow: hidden;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          105deg,
+          transparent 28%,
+          #ffffff9c 48%,
+          transparent 68%
+        );
+        background-size: 300% 100%;
+        background-position: 100% 0;
+        animation: usage-sheen 2.1s ease-in-out infinite;
+      }
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 550;
+    }
+    .placeholder-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 3px;
+      .usage-box {
+        min-height: 82px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        > i {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          flex: none;
+          background: #e3efff;
+        }
+        &:nth-child(3) > i {
+          background: #e0f7f4;
+        }
+        > div {
+          flex: 1;
+          font-size: 13px;
+        }
+        div i {
+          width: 76%;
+          max-width: 108px;
+          height: 19px;
+          margin-top: 7px;
+        }
+      }
+    }
+    .placeholder-panel {
+      min-height: 238px;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+    }
+    .usage-overview .placeholder-panel {
+      min-height: 279px;
+    }
+    .overview-health .placeholder-panel {
+      min-height: 214px;
+    }
+    .overview-spend .placeholder-panel {
+      min-height: 230px;
+    }
+    .placeholder-curve,
+    .placeholder-bars-chart {
+      margin: 10px 6px 9px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #eaf0f9 0 1px,
+        transparent 1px 25%
+      );
+      border-bottom: 1px solid #e1ebfa;
+      position: relative;
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .placeholder-bars-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      i {
+        width: 10%;
+        background: linear-gradient(#ddedfd, #eff6ff);
+        border-radius: 6px 6px 0 0;
+      }
+    }
+    .placeholder-breakdown {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      > i {
+        height: 126px;
+        width: 126px;
+        border: 21px solid #e7effb;
+        border-radius: 50%;
+        background: none;
+        flex: none;
+      }
+    }
+    .usage-overview .placeholder-breakdown {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .placeholder-rows {
+      display: grid;
+      align-items: center;
+      flex: 1;
+      align-self: stretch;
+      > div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        i:first-child {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #dbe9fc;
+        }
+        i:nth-child(2) {
+          width: 40%;
+          height: 10px;
+        }
+        i:last-child {
+          width: 21%;
+          height: 10px;
+          margin-left: auto;
+        }
+        &:nth-child(even) i:nth-child(2) {
+          width: 30%;
+        }
+      }
+    }
+    .placeholder-records .placeholder-rows > div {
+      min-height: 56px;
+      border-top: 1px solid #edf2fa;
+      i:first-child {
+        width: 10%;
+        border-radius: 4px;
+      }
+    }
+  }
+  .usage-box.usage-unavailable {
+    min-height: clamp(425px, calc(100dvh - 174px), 800px);
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    gap: 20px;
+    background: radial-gradient(
+        ellipse 360px 210px at 50% 40%,
+        #eff6ff,
+        transparent
+      ),
+      linear-gradient(#fff, #fbfdff) !important;
+    .usage-unavailable-art {
+      width: 208px;
+      max-width: 80%;
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.45;
+      margin: 0 0 8px;
+      color: #142440;
+    }
+    p {
+      color: #607490;
+      line-height: 1.8;
+    }
+    button {
+      height: 40px;
+      min-width: 142px;
+      font-weight: 500;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px #176aff21;
+    }
+  }
+  @media (max-width: 800px) {
+    .usage-placeholder .placeholder-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .usage-placeholder {
+      gap: 16px;
+      .placeholder-summary {
+        gap: 8px 10px;
+        margin-bottom: 0;
+        .usage-box {
+          gap: 8px;
+          min-height: 65px;
+          padding: 8px 10px !important;
+          > i {
+            width: 36px;
+            height: 36px;
+          }
+          > div {
+            font-size: 12px;
+          }
+          div i {
+            height: 15px;
+            margin-top: 5px;
+          }
+        }
+      }
+      .usage-overview .placeholder-trend {
+        min-height: 239px;
+      }
+      .usage-overview .placeholder-ring {
+        min-height: 323px;
+      }
+      .placeholder-breakdown {
+        flex-direction: column;
+        gap: 14px;
+        > i {
+          width: 138px;
+          height: 138px;
+        }
+      }
+      .placeholder-rows > div {
+        min-height: 26px;
+      }
+    }
+    .usage-box.usage-unavailable {
+      min-height: clamp(370px, calc(100dvh - 245px), 590px);
+      gap: 18px;
+      .usage-unavailable-art {
+        width: 177px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      p {
+        span {
+          display: block;
+        }
+      }
+      button {
+        height: 42px;
+      }
+    }
+  }
+}
+@keyframes usage-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes usage-sheen {
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-usage .usage-heading .usage-pending,
+  .ai-usage .usage-placeholder .usage-box::after {
+    animation: none;
+  }
+}

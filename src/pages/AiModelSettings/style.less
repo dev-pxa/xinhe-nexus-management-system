@@ -1,0 +1,163 @@
+.model-config {
+  max-width: 940px;
+  .ant-card-body,
+  .ant-radio-group {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    .ant-radio-wrapper {
+      min-width: 0;
+      margin: 0;
+    }
+    h3 {
+      margin: 0;
+    }
+  }
+  section {
+    font-size: 14px;
+    line-height: 1.55;
+    border: 1px solid #dae3ee;
+    padding: 18px;
+    border-radius: 12px;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  section.selected {
+    border-color: #3771ef;
+    background: #f6faff;
+  }
+  .model-url {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .ant-tag {
+    margin: 0;
+  }
+  .model-prices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    span,
+    b {
+      display: block;
+    }
+    span {
+      color: #50637e;
+      font-size: 13px;
+    }
+    b {
+      margin-top: 4px;
+    }
+  }
+}
+.model-hint {
+  color: #516680;
+  line-height: 1.65;
+}
+.model-editor {
+  .ant-modal-body {
+    max-height: calc(100dvh - 190px);
+    overflow: auto;
+    padding: 4px;
+  }
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+  .price-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .ant-modal-footer {
+    padding-top: 12px;
+    border-top: 1px solid #edf1f6;
+  }
+}
+@media (max-width: 640px) {
+  .model-config {
+    margin-inline: -20px;
+    .ant-card-body {
+      padding: 14px;
+    }
+    section {
+      padding: 12px;
+      .model-heading {
+        flex-wrap: wrap;
+      }
+    }
+    .model-prices {
+      gap: 8px;
+      span {
+        font-size: 12px;
+      }
+    }
+    .ant-btn {
+      min-height: 38px;
+    }
+  }
+  .model-editor {
+    top: 16px;
+    .price-fields {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .ant-modal-content {
+      padding: 16px;
+    }
+    .ant-input-number-input {
+      height: 36px;
+    }
+  }
+}
+
+.model-password {
+  max-width: 720px;
+
+  .ant-card-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(16px, 3vw, 28px);
+  }
+  .model-password-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #246bfe;
+    background: #edf4ff;
+    font-size: 22px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  p {
+    margin: 6px 0 16px;
+    line-height: 1.7;
+    color: #516680;
+  }
+  @media (max-width: 600px) {
+    .ant-card-body {
+      flex-direction: column;
+      gap: 12px;
+    }
+    button {
+      width: 100%;
+      min-height: 40px;
+    }
+  }
+}

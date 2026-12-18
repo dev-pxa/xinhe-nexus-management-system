@@ -1,4 +1,3 @@
-import { beginFeishu, inFeishu, rememberCompany } from '@/services/feishu';
 import { confirmAccountDeparture } from '@/services/accountDrafts';
 import {
   changePassword,
@@ -7,6 +6,8 @@ import {
   switchAccount,
   type SwitchAccount,
 } from '@/services/auth';
+import { announceAccount } from '@/services/authState';
+import { beginFeishu, inFeishu, rememberCompany } from '@/services/feishu';
 import { PASSWORD_REQUIREMENT, validatePassword } from '@/utils/password';
 import {
   ApartmentOutlined,
@@ -40,7 +41,13 @@ type PasswordFields = {
   confirmPassword: string;
 };
 
-export default function AccountMenu({ user }: { user: API.UserInfo }) {
+export default function AccountMenu({
+  user,
+  compact = false,
+}: {
+  user: API.UserInfo;
+  compact?: boolean;
+}) {
   const screens = Grid.useBreakpoint();
   const mobile = screens.md === false;
   const [open, setOpen] = useState(false);
@@ -50,8 +57,6 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [passwordForm] = Form.useForm<PasswordFields>();
   const companyName = user.companyName || '平台管理';
   const displayName = user.name || '用户';
 
@@ -90,6 +95,7 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
         message.error(response.message || '切换失败');
         return;
       }
+      announceAccount(response.data);
       // Recreate the app state and all queries under the target company.
       if (inFeishu()) {
         rememberCompany(response.data);
@@ -120,29 +126,10 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
     }
   };
 
-  const savePassword = async (values: PasswordFields) => {
-    if (savingPassword) return;
-    setSavingPassword(true);
-    try {
-      const response = await changePassword(values);
-      if (response.code !== 0) {
-        message.error(response.message || '密码修改失败');
-        return;
-      }
-      passwordForm.resetFields();
-      await logout().catch(() => undefined);
-      window.location.replace('/login');
-    } catch {
-      // The global request handler displays the server error.
-    } finally {
-      setSavingPassword(false);
-    }
-  };
-
   const trigger = (
     <button
       type="button"
-      className={styles.trigger}
+      className={compact ? styles.compact : styles.trigger}
       aria-label="账号菜单"
       aria-expanded={open}
       title={`${displayName} · ${companyName}`}
@@ -247,7 +234,6 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
         icon={<KeyOutlined aria-hidden="true" />}
         onClick={() => {
           setOpen(false);
-          passwordForm.resetFields();
           setPasswordOpen(true);
         }}
       >
@@ -295,7 +281,7 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
         <Popover
           arrow={false}
           trigger="click"
-          placement="topLeft"
+          placement={compact ? 'bottomRight' : 'topLeft'}
           open={open}
           onOpenChange={openMenu}
           content={content}
@@ -304,57 +290,93 @@ export default function AccountMenu({ user }: { user: API.UserInfo }) {
           {trigger}
         </Popover>
       )}
-      <Modal
-        title="更改密码"
+      <ChangePasswordModal
         open={passwordOpen}
-        confirmLoading={savingPassword}
-        onCancel={() => !savingPassword && setPasswordOpen(false)}
-        onOk={() => passwordForm.submit()}
-        okText="保存新密码"
-        cancelText="取消"
-        destroyOnHidden
-      >
-        <Form
-          form={passwordForm}
-          layout="vertical"
-          preserve={false}
-          onFinish={savePassword}
-        >
-          <Form.Item
-            name="currentPassword"
-            label="当前密码"
-            rules={[{ required: true, message: '请输入当前密码' }]}
-          >
-            <Input.Password autoComplete="current-password" />
-          </Form.Item>
-          <Form.Item
-            name="newPassword"
-            label="新密码"
-            extra={PASSWORD_REQUIREMENT}
-            rules={[{ validator: validatePassword }]}
-          >
-            <Input.Password autoComplete="new-password" maxLength={72} />
-          </Form.Item>
-          <Form.Item
-            name="confirmPassword"
-            label="确认新密码"
-            dependencies={['newPassword']}
-            rules={[
-              { required: true, message: '请再次输入新密码' },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  return !value || value === getFieldValue('newPassword')
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('两次输入的新密码不一致'));
-                },
-              }),
-            ]}
-          >
-            <Input.Password autoComplete="new-password" maxLength={72} />
-          </Form.Item>
-          <span className={styles.hint}>更改后请使用新密码重新登录。</span>
-        </Form>
-      </Modal>
+        onClose={() => setPasswordOpen(false)}
+      />
     </>
+  );
+}
+
+export function ChangePasswordModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordForm] = Form.useForm<PasswordFields>();
+  const savePassword = async (values: PasswordFields) => {
+    if (savingPassword) return;
+    setSavingPassword(true);
+    try {
+      const response = await changePassword(values);
+      if (response.code !== 0) {
+        message.error(response.message || '密码修改失败');
+        return;
+      }
+      passwordForm.resetFields();
+      await logout().catch(() => undefined);
+      window.location.replace('/login');
+    } catch {
+      // The global request handler displays the server error.
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  return (
+    <Modal
+      title="更改密码"
+      open={open}
+      confirmLoading={savingPassword}
+      onCancel={() => !savingPassword && onClose()}
+      onOk={() => passwordForm.submit()}
+      okText="保存新密码"
+      cancelText="取消"
+      destroyOnHidden
+    >
+      <Form
+        form={passwordForm}
+        layout="vertical"
+        preserve={false}
+        onFinish={savePassword}
+      >
+        <Form.Item
+          name="currentPassword"
+          label="当前密码"
+          rules={[{ required: true, message: '请输入当前密码' }]}
+        >
+          <Input.Password autoComplete="current-password" />
+        </Form.Item>
+        <Form.Item
+          name="newPassword"
+          label="新密码"
+          extra={PASSWORD_REQUIREMENT}
+          rules={[{ validator: validatePassword }]}
+        >
+          <Input.Password autoComplete="new-password" maxLength={72} />
+        </Form.Item>
+        <Form.Item
+          name="confirmPassword"
+          label="确认新密码"
+          dependencies={['newPassword']}
+          rules={[
+            { required: true, message: '请再次输入新密码' },
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                return !value || value === getFieldValue('newPassword')
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('两次输入的新密码不一致'));
+              },
+            }),
+          ]}
+        >
+          <Input.Password autoComplete="new-password" maxLength={72} />
+        </Form.Item>
+        <span className={styles.hint}>更改后请使用新密码重新登录。</span>
+      </Form>
+    </Modal>
   );
 }

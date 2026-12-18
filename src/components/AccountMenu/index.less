@@ -192,3 +192,25 @@
     }
   }
 }
+
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(240px, 30vw);
+  height: 44px;
+  border-radius: 22px;
+  padding: 4px 14px 4px 4px;
+  text-align: left;
+  background: #ffffffa8;
+  border: 1px solid #ffffffbd;
+  cursor: pointer;
+  &:hover, &[aria-expanded='true'] { background: white; }
+  .chevron { transform: rotate(90deg); }
+  @media (max-width: 767px) {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+    .identity, .chevron { display: none; }
+  }
+}

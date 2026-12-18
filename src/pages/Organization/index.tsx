@@ -35,6 +35,17 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import styles from '../systemMobile.less';
 
+function managerLabel(org: ManagementAPI.Organization) {
+  return (
+    [
+      org.managerName,
+      org.managerPositionName && org.managerPositionName + '（岗位）',
+    ]
+      .filter(Boolean)
+      .join('、') || '未设置'
+  );
+}
+
 type TreeNode = {
   key: number;
   title: string;
@@ -172,8 +183,29 @@ export default function OrganizationPage() {
   const saveOrg = async () => {
     const values = await orgForm.validateFields();
     if (editingOrg) {
+      const replaceManager =
+        editingOrg.managerUserId &&
+        values.managerPositionId &&
+        values.managerPositionId !== editingOrg.managerPositionId;
+      if (replaceManager) {
+        const proceed = await new Promise<boolean>((resolve) =>
+          Modal.confirm({
+            title: '改用负责人岗位？',
+            content:
+              '将解除' +
+              (editingOrg.managerName || '当前员工') +
+              '的个人负责人设置，改由所选岗位负责，可能影响后续审批。',
+            okText: '确认更换',
+            cancelText: '取消',
+            onOk: () => resolve(true),
+            onCancel: () => resolve(false),
+          }),
+        );
+        if (!proceed) return;
+      }
       await updateOrganization(editingOrg.id, {
         ...values,
+        managerUserId: replaceManager ? null : editingOrg.managerUserId,
         version: editingOrg.version,
       });
       message.success('组织已更新');
@@ -335,6 +367,7 @@ export default function OrganizationPage() {
                 <Button
                   size="small"
                   icon={<EditOutlined />}
+                  aria-label="编辑组织"
                   disabled={!selectedOrg}
                   onClick={() => {
                     setEditingOrg(selectedOrg);
@@ -379,6 +412,9 @@ export default function OrganizationPage() {
                   {selectedOrg.orgCode} ·{' '}
                   {selectedOrg.effectiveEnabled ? '实际启用' : '实际停用'}
                 </Typography.Text>
+                <Typography.Text>
+                  负责人　{managerLabel(selectedOrg)}
+                </Typography.Text>
               </Space>
             )}
             <ProTable
@@ -422,6 +458,7 @@ export default function OrganizationPage() {
               </div>
               {selectedOrg && (
                 <div className={styles.cardSubtitle}>
+                  <div>负责人　{managerLabel(selectedOrg)}</div>
                   {selectedOrg.orgCode} ·{' '}
                   {selectedOrg.effectiveEnabled ? '实际启用' : '实际停用'}
                 </div>
@@ -608,7 +645,17 @@ export default function OrganizationPage() {
             <Input maxLength={128} />
           </Form.Item>
           {editingOrg && (
-            <Form.Item name="managerPositionId" label="负责人">
+            <Form.Item
+              name="managerPositionId"
+              label="负责人岗位"
+              extra={
+                editingOrg.managerName
+                  ? '当前指定负责人为' +
+                    editingOrg.managerName +
+                    '，选用其他岗位时需确认更换。'
+                  : undefined
+              }
+            >
               <Select
                 allowClear
                 placeholder="请选择当前组织下的负责人岗位"

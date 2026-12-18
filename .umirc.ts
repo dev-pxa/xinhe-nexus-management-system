@@ -338,6 +338,8 @@ export default defineConfig({
         },
         { name: '系统设置', path: '/system/settings', component: './SystemSettings', access: 'isCompanyAdmin' },
         { name: '助手模型设置', path: '/system/ai-model', component: './AiModelSettings', access: 'isPlatformAdmin' },
+        { name: '用量与费用', path: '/system/ai-usage/budget', component: './AiUsage/BudgetPage', access: 'isAdmin', hideInMenu: true },
+        { name: 'AI 用量与费用', path: '/system/ai-usage', component: './AiUsage', access: 'isAdmin' },
         { name: '飞书账号绑定', path: '/system/feishu-bindings', component: './FeishuBindings', access: 'isPlatformAdmin' },
         { name: '用户管理', path: '/system/users', component: './User' },
         {
