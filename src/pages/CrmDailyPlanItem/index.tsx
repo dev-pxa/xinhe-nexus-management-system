@@ -390,6 +390,25 @@ function DailyPlanItemForm({
       assigneeUserId:
         assignment?.canAssign && assign ? assigneeUserId : undefined,
     };
+    const savedNotice = (id: number, text: string) => {
+      const params = new URLSearchParams(search);
+      const selected = Number(params.get('ownerUserId')) || userId;
+      const target = input.assigneeUserId ?? userId;
+      if (params.get('scope') !== 'all' && selected !== target)
+        message.success(
+          <span>
+            {text}，归属已不同于当前筛选{' '}
+            <Button
+              type="link"
+              onClick={() => history.push(planItemPath(period, id, search))}
+            >
+              查看该计划
+            </Button>
+          </span>,
+          6,
+        );
+      else message.success(text);
+    };
     try {
       if (item) {
         const response = await updatePlanItem(period, item.id, input);
@@ -397,9 +416,13 @@ function DailyPlanItemForm({
           message.error(response.message || '计划项保存失败');
           return;
         }
-        message.success('计划项已保存');
+        savedNotice(item.id, '计划项已保存');
         const query = new URLSearchParams(search);
-        if (period === 'daily' && fields.planDate && fields.planDate !== item.planDate) {
+        if (
+          period === 'daily' &&
+          fields.planDate &&
+          fields.planDate !== item.planDate
+        ) {
           const [year, month] = fields.planDate.split('-');
           query.set('year', year);
           query.set('month', String(Number(month)));
@@ -411,7 +434,7 @@ function DailyPlanItemForm({
           message.error(response.message || '计划项保存失败');
           return;
         }
-        message.success('计划项已新增');
+        savedNotice(response.data.id, '计划项已新增');
         if (continueAdding) {
           form.resetFields();
           form.getFieldInstance('name')?.focus();
@@ -423,11 +446,10 @@ function DailyPlanItemForm({
             year,
             month: String(Number(month)),
           });
-          if (
-            Number(new URLSearchParams(search).get('ownerUserId')) === userId
-          ) {
-            query.set('ownerUserId', String(userId));
-          }
+          const original = new URLSearchParams(search);
+          if (original.get('scope') === 'all') query.set('scope', 'all');
+          else if (original.get('ownerUserId'))
+            query.set('ownerUserId', original.get('ownerUserId')!);
           history.push(`${listPath}?${query}`);
         }
       }
@@ -448,7 +470,9 @@ function DailyPlanItemForm({
   };
 
   const carryoverLabel = item && planCarryoverLabel(period, item);
-  const date = selectedDate || (item ? planDisplayDate(item) : planPeriodStart(period, businessDate()));
+  const date =
+    selectedDate ||
+    (item ? planDisplayDate(item) : planPeriodStart(period, businessDate()));
 
   return (
     <Card className={workspace.arrive}>
@@ -494,13 +518,18 @@ function DailyPlanItemForm({
               <Form.Item
                 name="planDate"
                 label="计划日期"
-                getValueProps={(value?: string) => ({ value: value ? dayjs(value) : null })}
+                getValueProps={(value?: string) => ({
+                  value: value ? dayjs(value) : null,
+                })}
                 normalize={(value) => value?.format('YYYY-MM-DD')}
                 rules={[{ required: true, message: '请选择计划日期' }]}
               >
                 <DatePicker
                   allowClear={false}
-                  disabledDate={(day) => day.format('YYYY-MM-DD') < businessDate() && day.format('YYYY-MM-DD') !== item?.planDate}
+                  disabledDate={(day) =>
+                    day.format('YYYY-MM-DD') < businessDate() &&
+                    day.format('YYYY-MM-DD') !== item?.planDate
+                  }
                 />
               </Form.Item>
             )}

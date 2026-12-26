@@ -54,24 +54,39 @@ export default function Tasks() {
     let active = true;
     setLoading(true);
     setError('');
-    api<Result>('/api/approval-center/tasks' + search)
-      .then((next) => {
-        if (!active) return;
-        const last = Math.max(1, Math.ceil(next.total / 20));
-        if (page > last) {
-          update({ page: String(last) });
-          return;
-        }
-        setData(next);
-      })
-      .catch((e) => {
-        if (active) setError(errorText(e));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    let inFlight = false;
+    const refresh = () => {
+      if (inFlight) return;
+      inFlight = true;
+      api<Result>('/api/approval-center/tasks' + search)
+        .then((next) => {
+          if (!active) return;
+          const last = Math.max(1, Math.ceil(next.total / 20));
+          if (page > last) {
+            update({ page: String(last) });
+            return;
+          }
+          setError('');
+          setData(next);
+        })
+        .catch((e) => {
+          if (active) setError(errorText(e));
+        })
+        .finally(() => {
+          inFlight = false;
+          if (active) setLoading(false);
+        });
+    };
+    refresh();
+    const checkVisible = () => {
+      if (!document.hidden) refresh();
+    };
+    const timer = window.setInterval(checkVisible, 30000);
+    document.addEventListener('visibilitychange', checkVisible);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', checkVisible);
     };
   }, [search, retry]);
   function open(row: Task) {

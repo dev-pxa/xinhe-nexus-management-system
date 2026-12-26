@@ -34,17 +34,9 @@ import {
 } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import styles from '../systemMobile.less';
+import managers from './managers.less';
 
-function managerLabel(org: ManagementAPI.Organization) {
-  return (
-    [
-      org.managerName,
-      org.managerPositionName && org.managerPositionName + '（岗位）',
-    ]
-      .filter(Boolean)
-      .join('、') || '未设置'
-  );
-}
+import ManagerPositions, { jobsOf, ManagerSummary } from './ManagerPositions';
 
 type TreeNode = {
   key: number;
@@ -142,11 +134,6 @@ export default function OrganizationPage() {
       ? selectedId
       : nextOrganizations[0]?.id;
     setSelectedId(nextSelected);
-    const positionResponse = await listPositions(
-      platform ? targetCompanyId : undefined,
-      nextSelected,
-    );
-    setPositions(positionResponse.data || []);
   };
 
   useEffect(() => {
@@ -168,10 +155,17 @@ export default function OrganizationPage() {
       setPositions([]);
       return;
     }
+    let cancelled = false;
+    setPositions([]);
     listPositions(platform ? companyId : undefined, selectedId).then(
-      (response) => setPositions(response.data || []),
+      (response) => {
+        if (!cancelled) setPositions(response.data || []);
+      },
     );
-  }, [selectedId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, organizations, companyId, platform]);
 
   const openCreateOrg = () => {
     setEditingOrg(undefined);
@@ -185,8 +179,11 @@ export default function OrganizationPage() {
     if (editingOrg) {
       const replaceManager =
         editingOrg.managerUserId &&
-        values.managerPositionId &&
-        values.managerPositionId !== editingOrg.managerPositionId;
+        values.managerPositionIds?.length &&
+        (values.managerPositionIds.length !== jobsOf(editingOrg).length ||
+          values.managerPositionIds.some(
+            (id: number) => !jobsOf(editingOrg).includes(id),
+          ));
       if (replaceManager) {
         const proceed = await new Promise<boolean>((resolve) =>
           Modal.confirm({
@@ -305,7 +302,11 @@ export default function OrganizationPage() {
           onClick={async () => {
             const impact = (await positionDeleteImpact(row.id)).data;
             if (!impact.canDelete) {
-              message.warning(`岗位仍有 ${impact.users} 名用户，不能删除`);
+              message.warning(
+                impact.managerPosition
+                  ? '请先解除部门负责人岗位关联'
+                  : `岗位仍有 ${impact.users} 名用户，不能删除`,
+              );
               return;
             }
             Modal.confirm({
@@ -371,7 +372,11 @@ export default function OrganizationPage() {
                   disabled={!selectedOrg}
                   onClick={() => {
                     setEditingOrg(selectedOrg);
-                    orgForm.setFieldsValue(selectedOrg);
+                    if (selectedOrg)
+                      orgForm.setFieldsValue({
+                        ...selectedOrg,
+                        managerPositionIds: jobsOf(selectedOrg),
+                      });
                     setOrgOpen(true);
                   }}
                 />
@@ -413,7 +418,8 @@ export default function OrganizationPage() {
                   {selectedOrg.effectiveEnabled ? '实际启用' : '实际停用'}
                 </Typography.Text>
                 <Typography.Text>
-                  负责人　{managerLabel(selectedOrg)}
+                  负责人　
+                  <ManagerSummary key={selectedOrg.id} org={selectedOrg} />
                 </Typography.Text>
               </Space>
             )}
@@ -458,7 +464,10 @@ export default function OrganizationPage() {
               </div>
               {selectedOrg && (
                 <div className={styles.cardSubtitle}>
-                  <div>负责人　{managerLabel(selectedOrg)}</div>
+                  <div>
+                    负责人　
+                    <ManagerSummary key={selectedOrg.id} org={selectedOrg} />
+                  </div>
                   {selectedOrg.orgCode} ·{' '}
                   {selectedOrg.effectiveEnabled ? '实际启用' : '实际停用'}
                 </div>
@@ -479,7 +488,11 @@ export default function OrganizationPage() {
               disabled={!selectedOrg}
               onClick={() => {
                 setEditingOrg(selectedOrg);
-                orgForm.setFieldsValue(selectedOrg);
+                if (selectedOrg)
+                  orgForm.setFieldsValue({
+                    ...selectedOrg,
+                    managerPositionIds: jobsOf(selectedOrg),
+                  });
                 setOrgOpen(true);
               }}
             >
@@ -573,7 +586,9 @@ export default function OrganizationPage() {
                         .data;
                       if (!impact.canDelete) {
                         message.warning(
-                          `岗位仍有 ${impact.users} 名用户，不能删除`,
+                          impact.managerPosition
+                            ? '请先解除部门负责人岗位关联'
+                            : `岗位仍有 ${impact.users} 名用户，不能删除`,
                         );
                         return;
                       }
@@ -623,11 +638,13 @@ export default function OrganizationPage() {
       </Drawer>
 
       <Modal
-        className={styles.fullScreenModal}
+        className={[styles.fullScreenModal, managers.modal].join(' ')}
+        centered
         width={560}
         title={editingOrg ? '编辑组织' : '新建组织'}
         open={orgOpen}
         onCancel={() => setOrgOpen(false)}
+        okText={editingOrg ? '保存修改' : '创建组织'}
         onOk={saveOrg}
         destroyOnClose
       >
@@ -646,30 +663,17 @@ export default function OrganizationPage() {
           </Form.Item>
           {editingOrg && (
             <Form.Item
-              name="managerPositionId"
+              name="managerPositionIds"
               label="负责人岗位"
               extra={
                 editingOrg.managerName
-                  ? '当前指定负责人为' +
+                  ? '当前个人负责人为' +
                     editingOrg.managerName +
-                    '，选用其他岗位时需确认更换。'
+                    '，改用岗位时需确认更换。'
                   : undefined
               }
             >
-              <Select
-                allowClear
-                placeholder="请选择当前组织下的负责人岗位"
-                options={positions
-                  .filter(
-                    (item) =>
-                      item.status === 'ENABLED' ||
-                      item.id === editingOrg.managerPositionId,
-                  )
-                  .map((item) => ({
-                    label: `${item.positionName}（${item.positionCode}）`,
-                    value: item.id,
-                  }))}
-              />
+              <ManagerPositions org={editingOrg} positions={positions} />
             </Form.Item>
           )}
           {editingOrg && !editingOrg.parentId ? (

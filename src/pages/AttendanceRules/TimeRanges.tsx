@@ -103,7 +103,7 @@ export default function TimeRanges({
       title: '删除这段考勤时间？',
       content: '删除后请补齐全年应出勤日期，保存后生效。',
       okText: '删除时间段',
-      okType: 'danger',
+      okButtonProps: { danger: true },
       cancelText: '取消',
       onOk: () =>
         setRows((current) => current.filter((row) => row.key !== key)),

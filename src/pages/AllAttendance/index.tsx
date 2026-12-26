@@ -1,10 +1,17 @@
-import { attendanceStatus } from '@/utils/attendanceStatus';
+import {
+  dayLocation,
+  locationColumn,
+  locationLabel,
+  locationOptions,
+} from '@/components/AttendanceLocation';
+import AttendanceMap from '@/components/AttendanceMap';
 import {
   adminPunchAttendance,
   listAllAttendance,
   listCompanies,
   listUsers,
 } from '@/services/management';
+import { attendanceStatus } from '@/utils/attendanceStatus';
 import { PageContainer } from '@ant-design/pro-components';
 import { history, useModel } from '@umijs/max';
 import {
@@ -24,7 +31,7 @@ import {
   Tag,
 } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from '../oaMobile.less';
 
 const dateFormat = 'YYYY-MM-DD';
@@ -32,12 +39,6 @@ const formatTime = (value?: string) =>
   value ? dayjs(value).format('MM-DD HH:mm:ss') : '-';
 const formatClock = (value?: string) =>
   value ? dayjs(value).format('HH:mm:ss') : '-';
-const mapUrl = (latitude: number, longitude: number) =>
-  `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01},${
-    latitude - 0.01
-  },${longitude + 0.01},${
-    latitude + 0.01
-  }&layer=mapnik&marker=${latitude},${longitude}`;
 const baseColumns = [
   { title: '日期', dataIndex: 'punchDate', key: 'punchDate' },
   {
@@ -52,6 +53,7 @@ const baseColumns = [
     key: 'lastPunchTime',
     render: formatTime,
   },
+  locationColumn,
   { title: '打卡次数', dataIndex: 'punchCount', key: 'punchCount' },
   {
     title: '状态',
@@ -75,6 +77,7 @@ export default function AllAttendancePage() {
   const [companies, setCompanies] = useState<ManagementAPI.Company[]>([]);
   const [users, setUsers] = useState<ManagementAPI.User[]>([]);
   const [records, setRecords] = useState<ManagementAPI.AttendanceSummary[]>([]);
+  const [locationFilter, setLocationFilter] = useState('');
   const [keyword, setKeyword] = useState('');
   const [selectedUser, setSelectedUser] = useState<number>();
   const [loading, setLoading] = useState(false);
@@ -115,7 +118,9 @@ export default function AllAttendancePage() {
     else setUsers([]);
     setSelectedUser(undefined);
   }, [companyId]);
+  const querySeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++querySeq.current;
     if (isPlatform && !companyId) {
       setRecords([]);
       return;
@@ -127,21 +132,23 @@ export default function AllAttendancePage() {
         companyId,
         userId: selectedUser,
         keyword: keyword || undefined,
+        locationFilter,
         page: pagination.current,
         pageSize: pagination.pageSize,
       });
-      if (response.code === 0) {
+      if (querySeq.current === seq && response.code === 0) {
         const result = response.data || { data: [], total: 0 };
         setRecords(result.data || []);
         setPagination((current) => ({ ...current, total: result.total || 0 }));
       }
     } finally {
-      setLoading(false);
+      if (querySeq.current === seq) setLoading(false);
     }
   }, [
     companyId,
     isPlatform,
     keyword,
+    locationFilter,
     range,
     selectedUser,
     pagination.current,
@@ -209,7 +216,9 @@ export default function AllAttendancePage() {
       remark: values.remark,
     });
     if (response.code !== 0) throw new Error(response.message);
-    message.success('已录入打卡记录');
+    message.success(
+      '已录入打卡记录 · ' + locationLabel(response.data?.locationResult),
+    );
     setModalOpen(false);
     form.resetFields();
     await load();
@@ -305,6 +314,16 @@ export default function AllAttendancePage() {
               value: item.id,
             }))}
           />
+          <Select
+            aria-label="按打卡地点筛选"
+            style={{ width: 160 }}
+            value={locationFilter}
+            options={locationOptions}
+            onChange={(v) => {
+              setPagination((old) => ({ ...old, current: 1 }));
+              setLocationFilter(v);
+            }}
+          />
           <Input.Search
             allowClear
             placeholder="姓名或手机号"
@@ -368,6 +387,9 @@ export default function AllAttendancePage() {
                       </div>
                       <div className={styles.recordMeta}>
                         {dayjs(row.punchDate).format('YYYY年MM月DD日')}
+                      </div>
+                      <div style={{ marginBlock: 8 }}>
+                        打卡地点　{dayLocation(row)}
                       </div>
                       <div className={styles.metricGrid}>
                         <div>
@@ -478,8 +500,17 @@ export default function AllAttendancePage() {
               }))}
             />
           </Form.Item>
-          <Form.Item name="punchType" label="打卡类型" rules={[{required: true, message: '请选择打卡类型'}]}>
-            <Select options={[{value: 'IN', label: '上班打卡'}, {value: 'OUT', label: '下班打卡'}]} />
+          <Form.Item
+            name="punchType"
+            label="打卡类型"
+            rules={[{ required: true, message: '请选择打卡类型' }]}
+          >
+            <Select
+              options={[
+                { value: 'IN', label: '上班打卡' },
+                { value: 'OUT', label: '下班打卡' },
+              ]}
+            />
           </Form.Item>
           <Form.Item
             name="punchTime"
@@ -516,18 +547,10 @@ export default function AllAttendancePage() {
                   {location.latitude.toFixed(6)},{' '}
                   {location.longitude.toFixed(6)}）
                 </div>
-                <iframe
+                <AttendanceMap
+                  label="管理员补录打卡位置地图"
+                  point={location}
                   className={styles.locationMap}
-                  title="管理员补录打卡位置地图"
-                  src={mapUrl(location.latitude, location.longitude)}
-                  style={{
-                    width: '100%',
-                    height: 220,
-                    border: 0,
-                    borderRadius: 6,
-                    marginTop: 8,
-                  }}
-                  loading="lazy"
                 />
               </>
             )}

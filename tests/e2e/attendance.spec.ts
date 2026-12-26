@@ -31,9 +31,9 @@ test('员工端定位打卡不展示服务器时间', async ({ page, context, ba
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, data: { punchDate, punchCount: 1, status: 'SINGLE' }, message: 'success' }) });
   });
   await page.goto('/oa/attendance');
-  await expect(page.getByRole('button', { name: '上班打卡' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '立即打卡' })).toBeVisible();
   await expect(page.getByText(/服务器时间/)).toHaveCount(0);
-  await page.getByRole('button', { name: '上班打卡' }).click();
+  await page.getByRole('button', { name: '立即打卡' }).click();
   await expect.poll(() => requestBody.latitude).toBe(30.2741);
   expect(requestBody.locationSource).toBe('BROWSER_GPS');
   await expect(page.getByText('单次打卡').first()).toBeVisible();
@@ -45,7 +45,7 @@ test('全部打卡使用服务端分页返回 total', async ({ page }) => {
   await page.route('**/api/oa/attendance/records**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, data: { data: [{ userId: 2, displayName: '管理员', username: 'admin', punchDate: '2026-11-09', punchCount: 2, status: 'ON_LEAVE', leaveType: 'PERSONAL' }], total: 41, page: 1, pageSize: 20 }, message: 'success' }) }));
   await page.goto('/oa/all-attendance');
   await expect(page.getByText('全部考勤').first()).toBeVisible();
-  await expect(page.getByText('管理员（admin）')).toBeVisible();
+  await expect(page.getByRole('cell', { name: '管理员', exact: true })).toBeVisible();
   await expect(page.getByText('已请假—事假', { exact: true }).first()).toBeVisible();
   await expect(page.locator('.ant-pagination').first()).toBeVisible();
 });

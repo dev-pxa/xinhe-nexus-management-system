@@ -967,7 +967,9 @@ for (const width of [1440, 390]) {
     await proof(page, 'staff-organization');
     await page.getByRole('button', { name: '编辑组织' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('当前指定负责人为夏雨');
+    await expect(dialog).toContainText(
+      '当前个人负责人为夏雨，改用岗位时需确认更换。',
+    );
     const put = page.waitForRequest(
       (r) => r.method() === 'PUT' && r.url().endsWith('/org-units/7'),
     );

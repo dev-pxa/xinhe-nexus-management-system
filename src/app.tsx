@@ -200,6 +200,8 @@ export const request: RequestConfig = {
         if (appReady) handleUnauthorized();
         return;
       }
+      // These screens show their own location or filter error with a local retry.
+      if (/^\/api\/(?:oa\/attendance\/(?:range(?:\/preview)?|punch)|crm\/(?:daily|weekly)-plan-owners)$/.test(error?.config?.url || '')) return;
       if (
         error?.response?.status === 403 &&
         inFeishu() &&

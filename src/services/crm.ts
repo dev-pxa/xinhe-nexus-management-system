@@ -213,6 +213,10 @@ export const getPlanAssignmentOptions = (period: PlanFrequency) =>
     skipErrorHandler: true,
   });
 
+export type PlanOwner = {id:number;name:string;department?:string};
+export const listPlanOwners = (period: PlanFrequency) =>
+  request<API.ApiResponse<PlanOwner[]>>(`${base}/${period}-plan-owners`, {...tenantOptions(),skipErrorHandler:true});
+
 export const listPlanItems = (period: PlanFrequency, params: {
   year: number;
   month: number;
@@ -224,7 +228,7 @@ export const listPlanItems = (period: PlanFrequency, params: {
     total: number;
   }>>(
     `${base}/${period}-plan-items`,
-    { ...tenantOptions(), params, skipErrorHandler: true },
+    { ...tenantOptions(), params: {...params,ownerMode:"effective"}, skipErrorHandler: true },
   );
 
 export const getPlanItem = (period: PlanFrequency, id: number) =>

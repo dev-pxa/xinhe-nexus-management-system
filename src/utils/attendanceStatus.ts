@@ -1,5 +1,11 @@
 import { leaveTypeLabels } from '@/services/leave';
 
+export const punchTypeLabel: Record<string, string> = {
+  NORMAL: '自动判定',
+  IN: '上班打卡',
+  OUT: '下班打卡',
+};
+
 const labels: Record<string, [string, string]> = {
   NO_RECORD: ['无记录', 'default'],
   PENDING_SETTLEMENT: ['待结算', 'processing'],

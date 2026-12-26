@@ -27,6 +27,12 @@ const baseRule = {
   timeExemptDates: [],
 };
 async function mockUser(page: Page) {
+  await page.route('**/api/approval-center/feishu-reminders', route =>
+    route.fulfill({ json: { code: 0, data: false } }),
+  );
+  await page.route('**/api/oa/attendance/range/preview*', route =>
+    route.fulfill({ json: { code: 0, data: { rangeStatus: 'UNKNOWN' } } }),
+  );
   await page.route('**/api/auth/current', (route) => respond(route, user));
   await page.route('**/api/oa/attendance/rules/2028/users', (route) =>
     respond(route, []),
@@ -145,10 +151,11 @@ test('日期重叠提示具体日期，删除前需要确认', async ({ page }) 
     .getByRole('button', { name: '删除', exact: true })
     .click();
   await expect(page.getByRole('group', { name: /考勤时间段/ })).toHaveCount(2);
-  await page
+  const confirmDelete = page
     .getByRole('dialog')
-    .getByRole('button', { name: '删除时间段' })
-    .click();
+    .getByRole('button', { name: '删除时间段' });
+  await expect(confirmDelete).toHaveCSS('background-color', 'rgb(255, 77, 79)');
+  await confirmDelete.click();
   await expect(page.getByRole('group', { name: /考勤时间段/ })).toHaveCount(1);
 });
 

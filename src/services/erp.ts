@@ -15,6 +15,10 @@ export const setErpProductEnabled = (id: number, enabled: boolean) => request<an
 export const listErpProductCategories = (enabledOnly = false) => request<any>(`${base}/product-categories${enabledOnly ? '?enabledOnly=true' : ''}`, options()).then(r => r.data || []);
 export const saveErpProductCategory = (data: any, id?: number) => request<any>(`${base}/product-categories${id ? `/${id}` : ''}`, { ...options(), method: id ? 'PUT' : 'POST', data });
 export const setErpProductCategoryEnabled = (id: number, enabled: boolean) => request<any>(`${base}/product-categories/${id}/${enabled ? 'enable' : 'disable'}`, { ...options(), method: 'POST' });
+export const getErpSalesApplication = (id: number) => request<any>(`${base}/sales-orders/${id}`, options()).then(r => r.data);
+export const submitErpOrder = (data: unknown) => request<any>(`${base}/sales-orders`, { ...options(), method: 'POST', data });
+export const resubmitErpOrder = (id: number, data: unknown) => request<any>(`${base}/sales-orders/${id}/resubmit`, { ...options(), method: 'PUT', data });
+
 export const listErpOrders = (filters: Record<string, any> = {}) => {
   const query = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== null && value !== '') query.set(key, String(value)); });

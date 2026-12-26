@@ -1,9 +1,10 @@
 import {
   completePlanItem,
-  listCrmEligiblePlanUsers,
   listPlanItems,
+  listPlanOwners,
   type DailyPlanItemSummary,
   type DailyPlanPriority,
+  type PlanOwner,
 } from '@/services/crm';
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
@@ -17,7 +18,6 @@ import {
   message,
   Pagination,
   Progress,
-  Select,
   Skeleton,
   theme,
   Typography,
@@ -26,6 +26,7 @@ import dayjs from 'dayjs';
 import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
+import OwnerPicker from './OwnerPicker';
 import PlanHeader from './PlanHeader';
 import {
   businessDate,
@@ -66,9 +67,24 @@ export default function CrmPlansPage() {
       ? queryMonth
       : Number(today.slice(5, 7));
   const page = Math.max(Number(query.get('page')) || 1, 1);
-  const ownerId = Number(query.get('ownerUserId')) || undefined;
+  const requested = Number(query.get('ownerUserId'));
+  const ownerId =
+    query.get('scope') === 'all'
+      ? undefined
+      : requested > 0
+      ? requested
+      : user?.id;
+  const [ownerError, setOwnerError] = useState(false);
+  const [ownersReady, setOwnersReady] = useState(false);
+  const scrollKey = [
+    'planScroll',
+    user?.companyId,
+    user?.id,
+    pathname,
+    search,
+  ].join(':');
   const filterMonth = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
-  const [owners, setOwners] = useState<{ id: number; name: string }[]>([]);
+  const [owners, setOwners] = useState<PlanOwner[]>([]);
   const [rows, setRows] = useState<ListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -99,20 +115,64 @@ export default function CrmPlansPage() {
   } satisfies Record<DailyPlanPriority, { accent: string; fill: string }>;
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
-    void listCrmEligiblePlanUsers()
-      .then((response) => {
-        if (active) setOwners(response.data || []);
+    setOwnersReady(false);
+    setOwners([]);
+    setOwnerError(false);
+    void listPlanOwners(period)
+      .then((r) => {
+        if (!active) return;
+        if (r.code !== 0 || !Array.isArray(r.data)) throw new Error();
+        setOwners(r.data);
+        setOwnersReady(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setOwnerError(true);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [period, user?.companyId, user?.id, reload]);
 
   useEffect(() => {
+    if (
+      ownersReady &&
+      user &&
+      ownerId &&
+      ownerId !== user.id &&
+      !owners.some((o) => o.id === ownerId)
+    ) {
+      message.warning('该归属已不可查看，已切回本人');
+      updateQuery({ year, month, ownerUserId: user.id });
+    }
+  }, [ownersReady, owners, ownerId, user?.id, year, month]);
+
+  useEffect(() => {
+    if (loading || error) return;
+    try {
+      const y = sessionStorage.getItem(scrollKey);
+      if (y) {
+        sessionStorage.removeItem(scrollKey);
+        requestAnimationFrame(() => window.scrollTo(0, Number(y)));
+      }
+    } catch {
+      /* 设备禁用本地存储时仍可查看计划。 */
+    }
+  }, [loading, error, scrollKey]);
+
+  useEffect(() => {
+    if (!user) return;
     let active = true;
-    const filters = JSON.stringify([period, year, month, page, ownerId]);
+    const filters = JSON.stringify([
+      period,
+      user.companyId,
+      user.id,
+      year,
+      month,
+      page,
+      ownerId,
+    ]);
     if (loadedFilters.current !== filters) {
       setLoading(true);
       setOpenItemId(undefined);
@@ -142,7 +202,7 @@ export default function CrmPlansPage() {
     return () => {
       active = false;
     };
-  }, [period, year, month, page, ownerId, reload]);
+  }, [period, user?.companyId, user?.id, year, month, page, ownerId, reload]);
 
   const updateQuery = (values: {
     year: number;
@@ -155,7 +215,9 @@ export default function CrmPlansPage() {
       month: String(values.month),
     });
     if (values.page && values.page > 1) next.set('page', String(values.page));
-    if (values.ownerUserId) next.set('ownerUserId', String(values.ownerUserId));
+    if (!values.ownerUserId) next.set('scope', 'all');
+    else if (values.ownerUserId !== user?.id)
+      next.set('ownerUserId', String(values.ownerUserId));
     history.replace(`${listPath}?${next}`);
   };
 
@@ -267,24 +329,39 @@ export default function CrmPlansPage() {
             <Typography.Text className={styles.filterLabel}>
               归属
             </Typography.Text>
-            <Select
-              aria-label="按归属筛选"
-              placeholder="全部归属"
-              allowClear
-              value={ownerId}
-              onChange={(value) =>
-                updateQuery({ year, month, ownerUserId: value })
-              }
-              options={[
-                ...(user
-                  ? [{ value: user.id, label: user.name || '本人' }]
-                  : []),
-                ...owners
-                  .filter(({ id }) => id !== user?.id)
-                  .map(({ id, name }) => ({ value: id, label: name })),
-              ]}
-            />
+            {user && ownersReady && !owners.length && ownerId === user.id ? (
+              <Typography.Text>本人</Typography.Text>
+            ) : (
+              user && (
+                <OwnerPicker
+                  self={user.id}
+                  owners={owners}
+                  value={ownerId}
+                  change={(v) => updateQuery({ year, month, ownerUserId: v })}
+                />
+              )
+            )}
           </div>
+          {(ownerError || ownerId !== user?.id) && (
+            <div>
+              {user && ownerId !== user.id && (
+                <Button
+                  type="link"
+                  style={{ paddingInline: 0 }}
+                  onClick={() =>
+                    updateQuery({ year, month, ownerUserId: user.id })
+                  }
+                >
+                  只看本人
+                </Button>
+              )}
+              {ownerError && (
+                <Button type="link" onClick={() => setReload((r) => r + 1)}>
+                  归属加载失败，重试
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         <div className={styles.legend} role="group" aria-label="计划级别图例">
           <Typography.Text className={styles.legendLabel}>
@@ -328,13 +405,35 @@ export default function CrmPlansPage() {
         <Card>
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="暂无计划项"
-          />
+            description={
+              ownerId === user?.id
+                ? '本月暂无我的计划'
+                : ownerId
+                ? (owners.find((o) => o.id === ownerId)?.name || '该成员') +
+                  '本月暂无计划'
+                : '暂无计划项'
+            }
+          >
+            {ownerId && owners.length > 0 ? (
+              <Button onClick={() => updateQuery({ year, month })}>
+                查看全部可见计划
+              </Button>
+            ) : null}
+          </Empty>
         </Card>
       ) : (
         <div
           role="region"
           aria-label="计划项列表"
+          onClickCapture={(event) => {
+            if ((event.target as HTMLElement).closest('a,button')) {
+              try {
+                sessionStorage.setItem(scrollKey, String(window.scrollY));
+              } catch {
+                /* 无存储权限 */
+              }
+            }
+          }}
           className={`${styles.groups} ${workspace.arrive}`}
         >
           {Array.from(groups, ([date, items]) => (

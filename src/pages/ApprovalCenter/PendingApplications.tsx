@@ -1,3 +1,4 @@
+import { punchTypeLabel } from '@/utils/attendanceStatus';
 import {
   decideAttendanceCorrection,
   listPendingAttendanceCorrections,
@@ -18,11 +19,6 @@ import dayjs from 'dayjs';
 import { useCallback, useEffect, useState } from 'react';
 import styles from '../oaMobile.less';
 
-const punchTypeLabel: Record<string, string> = {
-  NORMAL: '正常打卡',
-  IN: '上班打卡',
-  OUT: '下班打卡',
-};
 
 export default function PendingApplicationsPage() {
   const [data, setData] = useState<ManagementAPI.AttendanceCorrection[]>([]);

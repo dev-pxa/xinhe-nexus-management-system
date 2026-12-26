@@ -11,12 +11,18 @@ const user = {
   permissions: [],
 };
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/approval-center/feishu-reminders', route =>
+    route.fulfill({ json: { code: 0, data: false } }),
+  );
+  await page.route('**/api/oa/attendance/range/preview*', route =>
+    route.fulfill({ json: { code: 0, data: { rangeStatus: 'UNKNOWN' } } }),
+  );
   await page.route('**/api/auth/current', (route) =>
     route.fulfill({ json: { code: 0, data: user } }),
   );
 });
 
-test('分别提交上班和下班，状态只显示迟到早退标签', async ({
+test('多次立即打卡不指定上下班类型，按服务端结算显示迟到早退', async ({
   page,
   context,
   baseURL,
@@ -45,7 +51,7 @@ test('分别提交上班和下班，状态只显示迟到早退标签', async ({
     late: 0,
     early: 0,
   };
-  const types: string[] = [];
+  const ids: string[] = [];
   await page.route('**/api/oa/attendance/rules/my-schedule?**', (route) =>
     route.fulfill({
       json: {
@@ -65,8 +71,9 @@ test('分别提交上班和下班，状态只显示迟到早退标签', async ({
   );
   await page.route('**/api/oa/attendance/punch', (route) => {
     const body = route.request().postDataJSON();
-    types.push(body.punchType);
-    const number = types.length;
+    expect(body).not.toHaveProperty('punchType');
+    ids.push(body.requestId);
+    const number = ids.length;
     result = {
       ...result,
       punchCount: number,
@@ -79,19 +86,19 @@ test('分别提交上班和下班，状态只显示迟到早退标签', async ({
   });
   await page.goto('/oa/attendance');
   await expect(page.getByText('弹性 30 分钟')).toBeVisible();
-  await page.getByRole('button', { name: '上班打卡', exact: true }).click();
+  await page.getByRole('button', { name: '立即打卡', exact: true }).click();
   await expect(
     page.getByRole('table').getByText('待下班打卡、迟到', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '下班打卡', exact: true }).click();
+  await page.getByRole('button', { name: '立即打卡', exact: true }).click();
   await expect(
     page.getByRole('table').getByText('迟到、早退', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '下班打卡', exact: true }).click();
+  await page.getByRole('button', { name: '立即打卡', exact: true }).click();
   await expect(
     page.getByRole('table').getByText('迟到', { exact: true }),
   ).toBeVisible();
-  expect(types).toEqual(['IN', 'OUT', 'OUT']);
+  expect(new Set(ids).size).toBe(3);
 });
 
 test('时间范围中的弹性分钟可编辑，默认30且随范围一起保存', async ({ page }) => {

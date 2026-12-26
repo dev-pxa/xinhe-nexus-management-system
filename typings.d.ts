@@ -52,6 +52,9 @@ declare namespace ManagementAPI {
     managerUserId?: number;
     managerName?: string;
     managerPositionId?: number;
+    managerPositionIds?: number[];
+    managerPositions?: { id:number; name:string; code:string }[];
+    managers?: { id:number; name:string; positionId?:number }[];
     managerPositionCode?: string;
     managerPositionName?: string;
     contactPhone?: string;
@@ -71,6 +74,7 @@ declare namespace ManagementAPI {
     responsibilities?: string;
     status: string;
     version: number;
+    members?: {id:number;name:string}[];
     userCount: number;
     permissionCount: number;
   };
@@ -169,7 +173,17 @@ declare namespace ManagementAPI {
     effectivePermissionIds: number[];
   };
 
+  type RangeResult = {
+    rangeStatus?: 'INSIDE' | 'OUTSIDE' | 'UNKNOWN';
+    rangeRevision?: number;
+    siteName?: string;
+    radiusM?: number;
+    distanceM?: number;
+  };
   type AttendanceSummary = {
+    outsideCount?: number;
+    unknownCount?: number;
+    locationResult?: RangeResult;
     id?: number;
     companyId?: number;
     userId?: number;
@@ -269,10 +283,12 @@ declare namespace ManagementAPI {
     longitude?: number;
     locationAccuracy?: number;
     locationSource?: string;
+    reviewerName?: string;
+    reviewedAt?: string;
     reviewComment?: string;
   };
 
-  type AttendancePunch = {
+  type AttendancePunch = RangeResult & {
     id: number;
     punchTime: string;
     punchType: string;

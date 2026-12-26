@@ -1,0 +1,518 @@
+[
+  {
+    "name": "admin",
+    "file": "docs/images/dom-v7/admin.png",
+    "raw": "docs/images/dom-source-v7/admin.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "选择要补录的人员。",
+      "管理员补录仍需指定类型。",
+      "检查补录时间。"
+    ]
+  },
+  {
+    "name": "all",
+    "file": "docs/images/dom-v7/all.png",
+    "raw": "docs/images/dom-source-v7/all.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "按地点状态筛选打卡记录。",
+      "核对外勤次数。",
+      "有补录权限时可以录入。"
+    ]
+  },
+  {
+    "name": "assigned",
+    "file": "docs/images/dom-v7/assigned.png",
+    "raw": "docs/images/dom-source-v7/assigned.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "归属变更时可直接查看刚保存的计划。",
+      "继续填写下一条计划。"
+    ]
+  },
+  {
+    "name": "attendance",
+    "file": "docs/images/dom-v7/attendance.png",
+    "raw": "docs/images/dom-source-v7/attendance.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "定位在范围内。",
+      "上班、下班都点这里。",
+      "地点统计与出勤状态分开看。"
+    ]
+  },
+  {
+    "name": "correction",
+    "file": "docs/images/dom-v7/correction.png",
+    "raw": "docs/images/dom-source-v7/correction.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "同一环节任一人可处理。",
+      "填写实际漏打卡的时间。",
+      "核对地点和地图中心蓝点。"
+    ]
+  },
+  {
+    "name": "daily",
+    "file": "docs/images/dom-v7/daily.png",
+    "raw": "docs/images/dom-source-v7/daily.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "从菜单进入默认只看本人。",
+      "按当前月份查看计划项。"
+    ]
+  },
+  {
+    "name": "expense-preview",
+    "file": "docs/images/dom-v7/expense-preview.png",
+    "raw": "docs/images/dom-source-v7/expense-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "草稿中可预览审核流转。",
+      "核对候选负责人。",
+      "确认预计终审人。"
+    ]
+  },
+  {
+    "name": "filter",
+    "file": "docs/images/dom-v7/filter.png",
+    "raw": "docs/images/dom-source-v7/filter.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "找出有外勤记录的日期。",
+      "查找含未判定打卡的日期。"
+    ]
+  },
+  {
+    "name": "leave-preview",
+    "file": "docs/images/dom-v7/leave-preview.png",
+    "raw": "docs/images/dom-source-v7/leave-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "先确认实际请假天数。",
+      "同一环节只需一人审批。",
+      "核对下一环节。"
+    ]
+  },
+  {
+    "name": "managers",
+    "file": "docs/images/dom-v7/managers.png",
+    "raw": "docs/images/dom-source-v7/managers.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "可按岗位名称或编码搜索并多选。",
+      "两岗三人，同一人只计一次。",
+      "核对后保存。"
+    ]
+  },
+  {
+    "name": "mobile-correction-end",
+    "file": "docs/images/mobile-v7/mobile-correction-end.png",
+    "raw": "docs/images/dom-source-v7/mobile-correction-end.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "按申报时间核对位置预判。",
+      "写清漏打卡原因。",
+      "确认后提交申请。"
+    ]
+  },
+  {
+    "name": "mobile-daily-phone",
+    "file": "docs/images/mobile-v7/mobile-daily-phone.png",
+    "raw": "docs/images/dom-source-v7/mobile-daily-phone.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "输入姓名或部门。",
+      "查看权限范围内的计划。",
+      "也可只选一位成员。"
+    ]
+  },
+  {
+    "name": "mobile-expired",
+    "file": "docs/images/mobile-v7/mobile-expired.png",
+    "raw": "docs/images/dom-source-v7/mobile-expired.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "可能已由同一环节其他人处理。",
+      "返回列表核对当前待办。"
+    ]
+  },
+  {
+    "name": "mobile-inside",
+    "file": "docs/images/mobile-v7/mobile-inside.png",
+    "raw": "docs/images/dom-source-v7/mobile-inside.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "定位在范围内。",
+      "上班、下班都点这里。",
+      "地点统计与出勤状态分开看。"
+    ]
+  },
+  {
+    "name": "mobile-jobs",
+    "file": "docs/images/mobile-v7/mobile-jobs.png",
+    "raw": "docs/images/dom-source-v7/mobile-jobs.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "输入岗位名称或编码缩小范围。",
+      "空岗没有可接单人员。",
+      "确认选择后回表单保存。"
+    ]
+  },
+  {
+    "name": "mobile-punch",
+    "file": "docs/images/mobile-v7/mobile-punch.png",
+    "raw": "docs/images/dom-source-v7/mobile-punch.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "范围外仍可打卡。",
+      "上班、下班都点这里。",
+      "地点统计与出勤状态分开看。"
+    ]
+  },
+  {
+    "name": "mobile-radius-phone",
+    "file": "docs/images/mobile-v7/mobile-radius-phone.png",
+    "raw": "docs/images/dom-source-v7/mobile-radius-phone.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "检查中心点和蓝圈。",
+      "按需要调整半径。"
+    ]
+  },
+  {
+    "name": "mobile-types",
+    "file": "docs/images/mobile-v7/mobile-types.png",
+    "raw": "docs/images/dom-source-v7/mobile-types.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "CRM 销售订单选这一项。",
+      "ERP 内部订单选这一项。"
+    ]
+  },
+  {
+    "name": "mobile-weekly-phone",
+    "file": "docs/images/mobile-v7/mobile-weekly-phone.png",
+    "raw": "docs/images/dom-source-v7/mobile-weekly-phone.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "当前查看全部可见计划。",
+      "切回本人。"
+    ]
+  },
+  {
+    "name": "order-create",
+    "file": "docs/images/dom-v7/order-create.png",
+    "raw": "docs/images/dom-source-v7/order-create.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "先核对预计审批人。",
+      "核对订单后再提交。"
+    ]
+  },
+  {
+    "name": "org",
+    "file": "docs/images/dom-v7/org.png",
+    "raw": "docs/images/dom-source-v7/org.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "选中要设置的部门。",
+      "核对负责人岗位和在岗人员。",
+      "进入编辑组织。"
+    ]
+  },
+  {
+    "name": "org-create",
+    "file": "docs/images/dom-v7/org-create.png",
+    "raw": "docs/images/dom-source-v7/org-create.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "填写新部门名称。",
+      "先确认所属的上级组织。",
+      "创建后分配岗位，再编辑负责人。"
+    ]
+  },
+  {
+    "name": "progress",
+    "file": "docs/images/dom-v7/progress.png",
+    "raw": "docs/images/dom-source-v7/progress.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "查看本次申请状态。",
+      "这里记录实际处理人。"
+    ]
+  },
+  {
+    "name": "punch-detail",
+    "file": "docs/images/dom-v7/punch-detail.png",
+    "raw": "docs/images/dom-source-v7/punch-detail.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对外勤记录的距离和半径。",
+      "可查看本次打卡坐标。"
+    ]
+  },
+  {
+    "name": "radius",
+    "file": "docs/images/dom-v7/radius.png",
+    "raw": "docs/images/dom-source-v7/radius.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对地图中心和覆盖区域。",
+      "半径可填写 50–2000 米的整数。",
+      "仅保存不会启动判定。",
+      "所有待生效地点会一起生效。"
+    ]
+  },
+  {
+    "name": "remove",
+    "file": "docs/images/dom-v7/remove.png",
+    "raw": "docs/images/dom-source-v7/remove.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对移除数量与影响。",
+      "确认后仍需在组织表单保存。"
+    ]
+  },
+  {
+    "name": "replace",
+    "file": "docs/images/dom-v7/replace.png",
+    "raw": "docs/images/dom-source-v7/replace.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "先确认是否要替换原个人负责人。",
+      "确认后保存新的岗位设置。"
+    ]
+  },
+  {
+    "name": "review-correction",
+    "file": "docs/images/dom-v7/review-correction.png",
+    "raw": "docs/images/dom-source-v7/review-correction.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对当前部门审批人。",
+      "核对本次申请的关键信息。",
+      "核对无误后点此通过。"
+    ]
+  },
+  {
+    "name": "review-erp",
+    "file": "docs/images/dom-v7/review-erp.png",
+    "raw": "docs/images/dom-source-v7/review-erp.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对当前部门审批人。",
+      "核对本次申请的关键信息。",
+      "核对无误后点此通过。"
+    ]
+  },
+  {
+    "name": "review-expense",
+    "file": "docs/images/dom-v7/review-expense.png",
+    "raw": "docs/images/dom-source-v7/review-expense.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对当前部门审批人。",
+      "核对本次申请的关键信息。",
+      "核对无误后点此通过。"
+    ]
+  },
+  {
+    "name": "review-final",
+    "file": "docs/images/dom-v7/review-final.png",
+    "raw": "docs/images/dom-source-v7/review-final.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对初审实际处理人。",
+      "核对无误后点此通过。"
+    ]
+  },
+  {
+    "name": "review-leave",
+    "file": "docs/images/dom-v7/review-leave.png",
+    "raw": "docs/images/dom-source-v7/review-leave.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对当前部门审批人。",
+      "核对本次申请的关键信息。",
+      "核对无误后点此通过。"
+    ]
+  },
+  {
+    "name": "review-sales",
+    "file": "docs/images/dom-v7/review-sales.png",
+    "raw": "docs/images/dom-source-v7/review-sales.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对当前部门审批人。",
+      "核对本次申请的关键信息。",
+      "通过后同步到 ERP。"
+    ]
+  },
+  {
+    "name": "rule",
+    "file": "docs/images/dom-v7/rule.png",
+    "raw": "docs/images/dom-source-v7/rule.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "从考勤规则进入打卡范围。",
+      "年份只影响年度规则。"
+    ]
+  },
+  {
+    "name": "search",
+    "file": "docs/images/dom-v7/search.png",
+    "raw": "docs/images/dom-source-v7/search.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "可按部门或姓名搜索。",
+      "选择要查看的员工。"
+    ]
+  },
+  {
+    "name": "site-stop",
+    "file": "docs/images/dom-v7/site-stop.png",
+    "raw": "docs/images/dom-source-v7/site-stop.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "确认停用的是目标地点。",
+      "确认后立即影响后续打卡。"
+    ]
+  },
+  {
+    "name": "sites",
+    "file": "docs/images/dom-v7/sites.png",
+    "raw": "docs/images/dom-source-v7/sites.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对公司范围总开关。",
+      "新增地点时需要名称、中心和半径。",
+      "在已有地点旁编辑或停用。"
+    ]
+  },
+  {
+    "name": "weekly",
+    "file": "docs/images/dom-v7/weekly.png",
+    "raw": "docs/images/dom-source-v7/weekly.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "当前正在查看沈川的计划。",
+      "回到自己的周计划。"
+    ]
+  }
+]

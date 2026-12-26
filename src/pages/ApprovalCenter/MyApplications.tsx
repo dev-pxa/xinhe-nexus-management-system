@@ -1,3 +1,4 @@
+import { punchTypeLabel } from '@/utils/attendanceStatus';
 import Nudge from '@/pages/ApprovalCenter/Nudge';
 import {
   createAttendanceCorrection,
@@ -25,11 +26,6 @@ const statusMeta: Record<string, [string, string]> = {
   PENDING: ['待审批', 'processing'],
   APPROVED: ['已通过', 'success'],
   REJECTED: ['已驳回', 'error'],
-};
-const punchTypeLabel: Record<string, string> = {
-  NORMAL: '正常打卡',
-  IN: '上班打卡',
-  OUT: '下班打卡',
 };
 
 export default function MyApplicationsPage() {
@@ -127,6 +123,11 @@ export default function MyApplicationsPage() {
               },
             },
             {
+              title: '审批人',
+              dataIndex: 'reviewerName',
+              render: (_, row) => row.reviewerName || '—',
+            },
+            {
               title: '审批意见',
               dataIndex: 'reviewComment',
               render: (value) => value || '-',
@@ -207,6 +208,9 @@ export default function MyApplicationsPage() {
                         {row.locationAddress || '-'}
                       </span>
                     </div>
+                    {row.reviewerName && (
+                      <div>审批人 {row.reviewerName} · {row.reviewedAt?.replace('T',' ')}</div>
+                    )}
                     {row.reviewComment && (
                       <div className={styles.detailItemWide}>
                         <span className={styles.detailLabel}>审批意见</span>

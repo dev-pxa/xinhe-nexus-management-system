@@ -1,3 +1,4 @@
+import RangeSettings from "./RangeSettings";
 import {
   getAttendanceRuleUser,
   getAttendanceRuleYear,
@@ -44,7 +45,7 @@ export default function AttendanceRules(){
   const applyBatch=()=>{if(!batchMode)return;if(!batchWeekdays.length){message.warning('请至少选择一个星期');return}const start=dayjs(`${year}-01-01`);const end=dayjs(`${year}-12-31`);const today=dayjs();setPersonalDates(prev=>{const next=new Set(prev);for(let d=start;!d.isAfter(end,'day');d=d.add(1,'day'))if(d.isAfter(today,'day')&&batchWeekdays.includes(d.day())){const k=d.format('YYYY-MM-DD');if(batchMode==='remove')next.delete(k);else next.add(k)}return next});setBatchMode(undefined);setBatchWeekdays([])};
   const cell=(date:Dayjs,mode:'company'|'personal')=>{const k=date.format('YYYY-MM-DD');const company=companyDates.has(k);const personal=mode==='personal'&&personalDates.has(k);const conflict=mode==='personal'&&company&&personal;const holiday=mode==='company'?company:company||personal;const frozen=!date.isAfter(dayjs(),'day')&&!holiday;const outside=date.month()!==panelDate.month();return <div data-date={k} title={frozen?'已冻结，不可修改':undefined} aria-disabled={frozen} className={`${styles.cell} ${outside?styles.outside:''} ${frozen?styles.frozen:''} ${company?styles.company:''} ${personal?styles.personal:''} ${conflict?styles.conflict:''}`}><span className={styles.dayNumber}>{date.date()}</span>{conflict?<small>冲突</small>:company?<small>公司假</small>:personal?<small>个人假</small>:frozen?<small>已冻结</small>:null}</div>};
   const calendarHeader=({value}:{value:Dayjs})=><div className={styles.calendarHeader}><Button disabled={value.month()===0} onClick={()=>setPanelDate(value.subtract(1,'month'))}>上个月</Button><Space size={8}><Typography.Text strong>{value.year()}年</Typography.Text><Select aria-label="快速切换月份" value={value.month()} options={monthOptions} onChange={month=>setPanelDate(value.month(month))} className={styles.monthSelect}/></Space><Button disabled={value.month()===11} onClick={()=>setPanelDate(value.add(1,'month'))}>下个月</Button></div>;
-  return <PageContainer title="考勤规则" subTitle="按年度设置考勤时间及放假日期">
+  return <PageContainer extra={<RangeSettings />} title="考勤规则" subTitle="按年度设置考勤时间及放假日期">
     <Spin spinning={loading}>
       <Card className={styles.toolbar}>
         <Space wrap>

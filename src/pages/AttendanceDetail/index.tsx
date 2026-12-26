@@ -1,3 +1,4 @@
+import { punchLocation } from '@/components/AttendanceLocation';
 import AttendanceSchedule from '@/components/AttendanceSchedule';
 import {
   listAllAttendance,
@@ -5,7 +6,7 @@ import {
   listMyAttendance,
   listMyAttendancePunches,
 } from '@/services/management';
-import { attendanceStatus } from '@/utils/attendanceStatus';
+import { attendanceStatus, punchTypeLabel } from '@/utils/attendanceStatus';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, useParams } from '@umijs/max';
 import { Button, Card, Empty, Space, Spin, Tag } from 'antd';
@@ -13,11 +14,6 @@ import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import styles from '../oaMobile.less';
 
-const typeLabel: Record<string, string> = {
-  NORMAL: '正常打卡',
-  IN: '上班打卡',
-  OUT: '下班打卡',
-};
 const sourceLabel: Record<string, string> = {
   WEB: '员工端',
   MOBILE: '移动端',
@@ -79,7 +75,12 @@ export default function AttendanceDetailPage() {
     <PageContainer
       className={styles.page}
       title={`${displayName ? `${displayName} ` : ''}${date} 打卡明细`}
-      content={<Space wrap>{summary && <Tag color={statusColor}>{statusLabel}</Tag>}{!userId && <AttendanceSchedule date={date} />}</Space>}
+      content={
+        <Space wrap>
+          {summary && <Tag color={statusColor}>{statusLabel}</Tag>}
+          {!userId && <AttendanceSchedule date={date} />}
+        </Space>
+      }
       extra={
         <Space wrap>
           {!userId && (
@@ -126,7 +127,7 @@ export default function AttendanceDetailPage() {
             {
               title: '类型',
               dataIndex: 'punchType',
-              render: (value) => typeLabel[String(value)] || '未知打卡类型',
+              render: (value) => punchTypeLabel[String(value)] || '未知打卡类型',
             },
             {
               title: '来源',
@@ -134,6 +135,10 @@ export default function AttendanceDetailPage() {
               render: (value) => (
                 <Tag>{sourceLabel[String(value)] || '未知来源'}</Tag>
               ),
+            },
+            {
+              title: '打卡地点',
+              render: (_, row) => punchLocation(row),
             },
             {
               title: '定位',
@@ -171,11 +176,12 @@ export default function AttendanceDetailPage() {
                       ? dayjs(row.punchTime).format('YYYY年MM月DD日')
                       : date}
                   </div>
+                  {punchLocation(row)}
                   <div className={styles.detailGrid}>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>打卡类型</span>
                       <span className={styles.detailValue}>
-                        {typeLabel[row.punchType] || '未知打卡类型'}
+                        {punchTypeLabel[row.punchType] || '未知打卡类型'}
                       </span>
                     </div>
                     <div className={styles.detailItem}>

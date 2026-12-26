@@ -5,6 +5,7 @@ export const labels = {
   PROFILE: '人员档案变更',
   EXPENSE: '费用报销',
   SALES: '销售订单',
+  ERP: 'ERP 销售订单',
 };
 export type Kind = keyof typeof labels;
 export type Task = {
@@ -34,6 +35,7 @@ export const nodeLabel = (type: Kind, node: string) =>
       CORRECTION: { PENDING: '补打卡审核' },
       PROFILE: { PENDING: '档案变更审核' },
       EXPENSE: { PENDING: '部门负责人审批', REVIEWING: '报销终审' },
+      ERP: { PENDING_APPROVAL: 'ERP 销售订单审核' },
       SALES: { PENDING_APPROVAL: '销售订单审核' },
     } as Record<Kind, Record<string, string>>
   )[type]?.[node] || '未知节点');

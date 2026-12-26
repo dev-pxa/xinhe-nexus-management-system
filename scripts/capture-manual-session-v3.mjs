@@ -701,6 +701,9 @@ export async function capture(
         mobile ? ' · 390 CSS px' : ''
       }</small></aside>`,
     );
+    // Chrome 调整标注页视口后需等待合成完成，防止首屏内容重复出现在底部。
+    await rail.evaluate(() => document.images[0].decode());
+    await rail.waitForTimeout(400);
     await rail.screenshot({ path: file });
     console.log('captured', filename);
     return {

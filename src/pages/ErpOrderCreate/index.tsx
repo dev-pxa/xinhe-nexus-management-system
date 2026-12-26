@@ -1,5 +1,6 @@
+import DepartmentReviewers from '@/components/DepartmentReviewers';
 import {
-  getErpOrder,
+  getErpSalesApplication,
   listErpProducts,
   resubmitErpOrder,
   submitErpOrder,
@@ -54,7 +55,7 @@ export default function ErpOrderCreatePage() {
     let active = true;
     Promise.all([
       listErpProducts(),
-      editId ? getErpOrder(editId) : Promise.resolve(undefined),
+      editId ? getErpSalesApplication(editId) : Promise.resolve(undefined),
     ])
       .then(([records, order]) => {
         if (!active) return;
@@ -136,7 +137,7 @@ export default function ErpOrderCreatePage() {
       title={editId ? '修改被驳回订单' : '新建销售订单申请'}
       content={
         editId
-          ? '修改订单内容后重新提交，仍由原负责人审核。'
+          ? '修改订单内容后重新提交，将重新匹配当前有权限的负责人。'
           : '商品单价取自商品资料，不能在订单中修改；提交后由部门负责人审核。'
       }
       extra={
@@ -154,6 +155,7 @@ export default function ErpOrderCreatePage() {
         </Space>
       }
     >
+      <DepartmentReviewers type="ERP" />
       {editId && (
         <div style={{ maxWidth: 1100, margin: '0 auto 16px' }}>
           <Alert

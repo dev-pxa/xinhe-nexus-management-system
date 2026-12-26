@@ -159,6 +159,7 @@ export const resetUserPassword = (id: number, newPassword: string) =>
   });
 
 export const punchAttendance = (data?: {
+  requestId?:string;
   punchType?: 'IN' | 'OUT';
   latitude: number;
   longitude: number;
@@ -201,6 +202,7 @@ export const listAttendancePunches = (params: {
 };
 
 export const listAllAttendance = (params: {
+  locationFilter?:string;
   from: string;
   to: string;
   companyId?: number;
@@ -214,6 +216,7 @@ export const listAllAttendance = (params: {
   if (params.companyId) query.set('companyId', String(params.companyId));
   if (params.userId) query.set('userId', String(params.userId));
   if (params.orgUnitId) query.set('orgUnitId', String(params.orgUnitId));
+  if(params.locationFilter)query.set('locationFilter',params.locationFilter);
   if (params.keyword) query.set('keyword', params.keyword);
   if (params.page) query.set('page', String(params.page));
   if (params.pageSize) query.set('pageSize', String(params.pageSize));

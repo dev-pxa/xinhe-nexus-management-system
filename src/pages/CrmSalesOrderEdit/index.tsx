@@ -1,3 +1,4 @@
+import DepartmentReviewers from '@/components/DepartmentReviewers';
 import {
   createCrmSalesOrder,
   getCrmCustomer,
@@ -142,6 +143,7 @@ export default function CrmSalesOrderEditPage() {
         </Space>
       }
     >
+      <DepartmentReviewers type="SALES" />
       <Form
         form={form}
         layout="vertical"

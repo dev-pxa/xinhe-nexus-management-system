@@ -1,3 +1,4 @@
+import { punchTypeLabel } from '@/utils/attendanceStatus';
 import Nudge from './Nudge';
 import { ProfileChangeDiff } from '@/components/ProfileChangeDiff';
 import { RichTextContent, RichTextEditor } from '@/components/RichTextEditor';
@@ -44,11 +45,6 @@ const nodeStatus: Record<string, string> = {
   REJECTED: '已驳回',
   CANCELLED: '已结束',
   SKIPPED: '已跳过',
-};
-const punches: Record<string, string> = {
-  NORMAL: '正常打卡',
-  IN: '上班打卡',
-  OUT: '下班打卡',
 };
 function Attachment({
   url,
@@ -117,7 +113,8 @@ function Evidence({
                 '申请打卡时间',
                 dayjs(d.requestedPunchTime).format('YYYY-MM-DD HH:mm'),
               ],
-              ['打卡类型', punches[d.punchType] || '未知类型'],
+              ['打卡类型', punchTypeLabel[d.punchType] || '未知类型'],
+              ...(d.reviewerName ? [['审批人', d.reviewerName], ['处理时间',d.reviewedAt?.replace('T',' ')]] as [string,string][] : []),
               ['申请位置', d.locationAddress],
               ['申请原因', d.reason],
             ]}
@@ -216,6 +213,7 @@ function Evidence({
           </Card>
         </>
       );
+    case 'ERP':
     case 'SALES':
       return (
         <>
@@ -223,7 +221,7 @@ function Evidence({
             <Fields
               values={[
                 ['客户', d.customerName],
-                ['销售人员', d.salespersonName],
+                ['销售人员', d.salespersonName || d.creatorName],
                 ['联系电话', d.phone],
                 ['收货地址', d.shippingAddress],
                 ['订单金额', '¥' + d.totalAmount],
@@ -396,6 +394,7 @@ export default function DetailPage() {
             <Fields
               values={[
                 ['申请人', detail.task.applicantName],
+                ...(detail.data.candidateNames ? [['部门审批人',detail.data.candidateNames] as [string,string]]:[]),
                 ['事项编号', detail.task.documentNo],
                 [
                   detail.resultOnly ? '审核结果' : '当前节点',

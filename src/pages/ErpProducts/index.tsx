@@ -44,7 +44,7 @@ export default function ErpProductsPage() {
   ];
 
   return <PageContainer title="商品资料" content="商品编号从 PRD-0001 起由系统生成；商品数量统一按正整数处理。">
-    <ProTable<Product>
+    <ProTable<Product, import('@/services/erp').ErpProductFilters>
       rowKey="id"
       actionRef={actionRef}
       columns={columns}

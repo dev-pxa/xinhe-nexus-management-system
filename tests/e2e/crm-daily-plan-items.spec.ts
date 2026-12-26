@@ -40,7 +40,7 @@ for (const period of ['daily', 'weekly'] as const) {
       await page.route('**/api/approval-center/feishu-reminders', (route) =>
         route.fulfill({ json: { code: 0, data: false } }),
       );
-      for (const path of ['/plan-eligible-users', '/customers/mine']) {
+      for (const path of ['/plan-eligible-users', '/customers/mine', '/'+period+'-plan-owners']) {
         await page.route(`**/api/crm${path}`, (route) =>
           route.fulfill({ json: { code: 0, data: [] } }),
         );
@@ -405,7 +405,7 @@ for (const period of ['daily', 'weekly'] as const) {
       expect(postedNames).toEqual(['补充试用资料', '发送客户纪要']);
 
       await page.goto(`${listPath}?year=2026&month=11`);
-      await expect(page.getByText('暂无计划项')).toBeVisible();
+      await expect(page.getByText('本月暂无我的计划')).toBeVisible();
 
       isAssignee = true;
       await page.goto(`${listPath}?year=2026&month=12&ownerUserId=27`);
@@ -458,7 +458,7 @@ for (const period of ['daily', 'weekly'] as const) {
           (url) =>
             url.pathname + url.search === `${listPath}?year=2026&month=11`,
         );
-        await expect(page.getByText('暂无计划项')).toBeVisible();
+        await expect(page.getByText('本月暂无我的计划')).toBeVisible();
       }
     });
   }
