@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import { punchTypeLabel } from '@/utils/attendanceStatus';
 import Nudge from '@/pages/ApprovalCenter/Nudge';
 import {
@@ -34,7 +35,7 @@ export default function MyApplicationsPage() {
   const [reapplyOpen, setReapplyOpen] = useState(false);
   const [reapplyRow, setReapplyRow] =
     useState<ManagementAPI.AttendanceCorrection>();
-  const [form] = Form.useForm<{ requestedPunchTime: Dayjs; reason: string }>();
+  const [form] = Form.useForm<{ requestedPunchTime: Dayjs; reason: string; ccUserIds?: number[] }>();
   useEffect(() => {
     setLoading(true);
     void listMyAttendanceCorrections()
@@ -48,12 +49,14 @@ export default function MyApplicationsPage() {
     form.setFieldsValue({
       requestedPunchTime: dayjs(row.requestedPunchTime),
       reason: row.reason,
+      ccUserIds: row.ccUserIds || [],
     });
     setReapplyOpen(true);
   };
   const submitReapply = async (values: {
     requestedPunchTime: Dayjs;
     reason: string;
+    ccUserIds?: number[];
   }) => {
     if (!reapplyRow?.latitude || !reapplyRow.longitude) {
       message.error('原申请没有定位信息，请返回打卡页面重新发起申请');
@@ -70,6 +73,7 @@ export default function MyApplicationsPage() {
       locationSource: reapplyRow.locationSource || 'REAPPLY',
       locationAddress: reapplyRow.locationAddress,
       reason: values.reason,
+      ccUserIds: values.ccUserIds,
     });
     if (response.code !== 0) {
       message.error(response.message);
@@ -105,7 +109,8 @@ export default function MyApplicationsPage() {
               render: (value) =>
                 punchTypeLabel[String(value)] || '未知打卡类型',
             },
-            { title: '申请原因', dataIndex: 'reason' },
+            { title: '申请原因', dataIndex: 'reason', render: (_,row)=><>{row.reason}
+              {!!row.ccNames?.length && <div>抄送人　{row.ccNames.join('、')}</div>}</> },
             {
               title: '申请位置',
               dataIndex: 'locationAddress',
@@ -203,6 +208,7 @@ export default function MyApplicationsPage() {
                       </span>
                     </div>
                     <div className={styles.detailItemWide}>
+                      {!!row.ccNames?.length && <div>抄送人　{row.ccNames.join('、')}</div>}
                       <span className={styles.detailLabel}>申请位置</span>
                       <span className={styles.detailValue}>
                         {row.locationAddress || '-'}
@@ -270,6 +276,7 @@ export default function MyApplicationsPage() {
           >
             <Input.TextArea rows={4} maxLength={1000} />
           </Form.Item>
+          <ApprovalCcField />
         </Form>
       </Modal>
     </PageContainer>

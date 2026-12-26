@@ -1,0 +1,345 @@
+[
+  {
+    "name": "cc-disabled",
+    "file": "docs/images/dom-v8/cc-disabled.png",
+    "raw": "docs/images/dom-source-v8/cc-disabled.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "可按需要通知同事。",
+      "请公司管理员核对提醒开关。"
+    ]
+  },
+  {
+    "name": "cc-history",
+    "file": "docs/images/dom-v8/cc-history.png",
+    "raw": "docs/images/dom-source-v8/cc-history.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "查看本轮抄送结果。",
+      "该收件人还在等待重试。",
+      "这里是申请人本人的通知。"
+    ]
+  },
+  {
+    "name": "cc-picker",
+    "file": "docs/images/dom-v8/cc-picker.png",
+    "raw": "docs/images/dom-source-v8/cc-picker.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "搜索姓名或部门。",
+      "未绑定的同事暂不可选。",
+      "核对人数后确认。"
+    ]
+  },
+  {
+    "name": "cc-profile-masked",
+    "file": "docs/images/dom-v8/cc-profile-masked.png",
+    "raw": "docs/images/dom-source-v8/cc-profile-masked.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "此处仅供查看。",
+      "只展示变更项。",
+      "联系电话也会脱敏。"
+    ]
+  },
+  {
+    "name": "cc-remove",
+    "file": "docs/images/dom-v8/cc-remove.png",
+    "raw": "docs/images/dom-source-v8/cc-remove.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对准备移除的人数。",
+      "移除后还需确认选择。"
+    ]
+  },
+  {
+    "name": "correction",
+    "file": "docs/images/dom-v8/correction.png",
+    "raw": "docs/images/dom-source-v8/correction.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "确认预计审批人。",
+      "核对地点和蓝点。",
+      "可按需要通知同事。"
+    ]
+  },
+  {
+    "name": "crm-order-cc",
+    "file": "docs/images/dom-v8/crm-order-cc.png",
+    "raw": "docs/images/dom-source-v8/crm-order-cc.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "在其他信息中选人。",
+      "在这里调整已选名单。",
+      "提交前还要核对订单总价。"
+    ]
+  },
+  {
+    "name": "erp-return-cc",
+    "file": "docs/images/dom-v8/erp-return-cc.png",
+    "raw": "docs/images/dom-source-v8/erp-return-cc.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "先写明退货原因。",
+      "在这里调整已选名单。",
+      "审核通过后通知同事。"
+    ]
+  },
+  {
+    "name": "expense-amount-error",
+    "file": "docs/images/dom-v8/expense-amount-error.png",
+    "raw": "docs/images/dom-source-v8/expense-amount-error.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1820
+    },
+    "notes": [
+      "提示指出需要修改的条目。",
+      "在这一行补填实际金额。"
+    ]
+  },
+  {
+    "name": "expense-date-picker",
+    "file": "docs/images/dom-v8/expense-date-picker.png",
+    "raw": "docs/images/dom-source-v8/expense-date-picker.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "可选今天或更早的日期。",
+      "今天之后的日期不可选。"
+    ]
+  },
+  {
+    "name": "expense-preview",
+    "file": "docs/images/dom-v8/expense-preview.png",
+    "raw": "docs/images/dom-source-v8/expense-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "在这里调整已选名单。",
+      "核对预计审批顺序。",
+      "点击提交后进入审批。"
+    ]
+  },
+  {
+    "name": "leave-create",
+    "file": "docs/images/dom-v8/leave-create.png",
+    "raw": "docs/images/dom-source-v8/leave-create.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "按需上传证明。",
+      "可按需要通知同事。"
+    ]
+  },
+  {
+    "name": "leave-date-preview",
+    "file": "docs/images/dom-v8/leave-date-preview.png",
+    "raw": "docs/images/dom-source-v8/leave-date-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "三天中仅一天计入请假。",
+      "绿色日期不计入请假。",
+      "可按需要通知同事。"
+    ]
+  },
+  {
+    "name": "leave-preview",
+    "file": "docs/images/dom-v8/leave-preview.png",
+    "raw": "docs/images/dom-source-v8/leave-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "核对实际天数。",
+      "这是审批人。",
+      "在这里调整已选名单。"
+    ]
+  },
+  {
+    "name": "mobile-ai-cc",
+    "file": "docs/images/mobile-v8/mobile-ai-cc.png",
+    "raw": "docs/images/dom-source-v8/mobile-ai-cc.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "核对本次申请的名单。",
+      "需要调整时回到表单。",
+      "最后再确认。"
+    ]
+  },
+  {
+    "name": "mobile-cc-history",
+    "file": "docs/images/mobile-v8/mobile-cc-history.png",
+    "raw": "docs/images/dom-source-v8/mobile-cc-history.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "查看本轮抄送结果。",
+      "刷新只会查询状态。",
+      "这里是申请人本人的通知。"
+    ]
+  },
+  {
+    "name": "mobile-cc-picker",
+    "file": "docs/images/mobile-v8/mobile-cc-picker.png",
+    "raw": "docs/images/dom-source-v8/mobile-cc-picker.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "搜索姓名或部门。",
+      "未绑定的同事暂不可选。",
+      "核对人数后确认。"
+    ]
+  },
+  {
+    "name": "mobile-cc-readonly",
+    "file": "docs/images/mobile-v8/mobile-cc-readonly.png",
+    "raw": "docs/images/dom-source-v8/mobile-cc-readonly.png",
+    "viewport": {
+      "width": 390,
+      "height": 1060
+    },
+    "notes": [
+      "先看只读标识。",
+      "核对所属公司和申请人。",
+      "凭证不随抄送提供。"
+    ]
+  },
+  {
+    "name": "mobile-cc-unavailable",
+    "file": "docs/images/mobile-v8/mobile-cc-unavailable.png",
+    "raw": "docs/images/dom-source-v8/mobile-cc-unavailable.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "请核对是否使用收件人本人的账号。",
+      "核对后可重试。"
+    ]
+  },
+  {
+    "name": "mobile-correction-end",
+    "file": "docs/images/mobile-v8/mobile-correction-end.png",
+    "raw": "docs/images/dom-source-v8/mobile-correction-end.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "写清漏打卡原因。",
+      "在这里调整已选名单。",
+      "核对后提交。"
+    ]
+  },
+  {
+    "name": "mobile-expense-empty",
+    "file": "docs/images/mobile-v8/mobile-expense-empty.png",
+    "raw": "docs/images/dom-source-v8/mobile-expense-empty.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "notes": [
+      "直接输入费用金额。",
+      "也可以先上传发票。"
+    ]
+  },
+  {
+    "name": "oa-employee-expense-edit",
+    "file": "docs/images/dom-v8/oa-employee-expense-edit.png",
+    "raw": "docs/images/dom-source-v8/oa-employee-expense-edit.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "还可继续添加费用。",
+      "金额默认留空。",
+      "整张单共用一份名单。"
+    ]
+  },
+  {
+    "name": "oa-expense-pdf-preview",
+    "file": "docs/images/dom-v8/oa-expense-pdf-preview.png",
+    "raw": "docs/images/dom-source-v8/oa-expense-pdf-preview.png",
+    "viewport": {
+      "width": 1280,
+      "height": 1200
+    },
+    "notes": [
+      "可以稍后填金额。",
+      "申请人可预览已上传的凭证。",
+      "可按需要通知同事。"
+    ]
+  },
+  {
+    "name": "oa-profile-change-form",
+    "file": "docs/images/dom-v8/oa-profile-change-form.png",
+    "raw": "docs/images/dom-source-v8/oa-profile-change-form.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "核对本次需要变更的字段。",
+      "在这里调整已选名单。",
+      "核对无误再提交。"
+    ]
+  },
+  {
+    "name": "progress",
+    "file": "docs/images/dom-v8/progress.png",
+    "raw": "docs/images/dom-source-v8/progress.png",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "notes": [
+      "查看本次抄送名单。",
+      "核对审批状态。",
+      "查看实际处理人。"
+    ]
+  }
+]

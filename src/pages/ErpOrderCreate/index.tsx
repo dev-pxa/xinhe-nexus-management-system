@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import DepartmentReviewers from '@/components/DepartmentReviewers';
 import {
   getErpSalesApplication,
@@ -76,6 +77,7 @@ export default function ErpOrderCreatePage() {
             shippingAddress: order.shippingAddress,
             expectedDeliveryDate: order.expectedDeliveryDate,
             remark: order.remark,
+            ccUserIds:order.ccUserIds || [],
             lines: (order.lines || []).map((line: any) => ({
               productId: line.productId,
               quantity: Number(line.quantity),
@@ -431,6 +433,7 @@ export default function ErpOrderCreatePage() {
                 placeholder="选填"
               />
             </Form.Item>
+            <ApprovalCcField />
           </Card>
 
           <Card>

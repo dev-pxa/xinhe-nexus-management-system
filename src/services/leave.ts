@@ -29,6 +29,7 @@ export type LeavePreview = {
   finalReviewerName?: string | null;
 };
 export type LeaveRequest = {
+  ccUserIds?: number[];
   id: number;
   applicantName: string;
   departmentName: string;
@@ -56,7 +57,7 @@ export type LeaveDetail = LeaveRequest & {
 };
 type LeaveInput = Pick<
   LeaveRequest,
-  'leaveType' | 'startDate' | 'endDate' | 'reason'
+  'ccUserIds' | 'leaveType' | 'startDate' | 'endDate' | 'reason'
 >;
 
 const endpoint = '/api/oa/attendance/leave-requests';

@@ -2,7 +2,7 @@ import { getAuthenticatedUser } from '@/services/authState';
 import { request } from '@umijs/max';
 
 export type ProfileEducation = { startMonth: string; endMonth: string; educationLevel: string; schoolName: string };
-export type ProfileChange = { gender?: string; birthDate?: string; idType?: string; idNumber?: string; address?: string; emergencyContactName?: string; emergencyContactRelation?: string; emergencyContactPhone?: string; educations?: ProfileEducation[] };
+export type ProfileChange = { ccUserIds?: number[]; gender?: string; birthDate?: string; idType?: string; idNumber?: string; address?: string; emergencyContactName?: string; emergencyContactRelation?: string; emergencyContactPhone?: string; educations?: ProfileEducation[] };
 
 const tenantOptions = () => ({
   headers: { 'X-Tenant-Id': String(getAuthenticatedUser()?.companyId || '') },

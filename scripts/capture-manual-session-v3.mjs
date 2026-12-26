@@ -608,7 +608,7 @@ export async function capture(
   const filename = (mobile ? 'mobile-' : '') + key;
   const viewport = {
     width: mobile ? 390 : 1280,
-    height: mobile ? 844 : scenario.tall ? 1200 : 900,
+    height: scenario.height ?? (mobile ? 844 : scenario.tall ? 1200 : 900),
   };
   const context = await browser.newContext({
     viewport,
@@ -673,6 +673,7 @@ export async function capture(
     });
     for (let i = 0; i < notes.length; i++)
       await addMark(notes[i][1](page), i + 1);
+    await page.waitForTimeout(90);
     const marked = await page.screenshot();
     const file = path.join(
       'docs/images',

@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import DepartmentReviewers from '@/components/DepartmentReviewers';
 import {
   CorrectionPreview,
@@ -194,6 +195,7 @@ export default function AttendancePage() {
   const closeCorrection = () => {
     correctionSeq.current++;
     setCorrectionOpen(false);
+    form.resetFields();
     setLocationLoading(false);
     setCorrectionLocation(undefined);
     setAddressQuery('');
@@ -329,6 +331,7 @@ export default function AttendancePage() {
     }
   };
   const submitCorrection = async (values: {
+    ccUserIds?: number[];
     requestedPunchTime: Dayjs;
     reason: string;
   }) => {
@@ -346,11 +349,11 @@ export default function AttendancePage() {
         locationSource: correctionLocation.locationSource,
         locationAddress: correctionLocation.locationAddress,
         reason: values.reason,
+        ccUserIds: values.ccUserIds,
       });
       if (response.code !== 0) throw new Error(response.message);
       message.success('补打卡申请已提交，请在审批中心查看进度');
       closeCorrection();
-      form.resetFields();
     } catch (error: any) {
       message.error(error?.message || '补打卡申请提交失败');
     } finally {
@@ -608,6 +611,7 @@ export default function AttendancePage() {
           >
             <Input.TextArea rows={3} maxLength={1000} />
           </Form.Item>
+          <ApprovalCcField />
         </Form>
       </Modal>
     </PageContainer>

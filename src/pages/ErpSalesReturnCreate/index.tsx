@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import { PageContainer } from '@ant-design/pro-components';
 import { history, useParams } from '@umijs/max';
 import { Button, Card, Form, Input, InputNumber, message, Space, Table } from 'antd';
@@ -14,7 +15,7 @@ export default function ErpSalesReturnCreate() {
       .filter(([, quantity]) => Number(quantity) > 0)
       .map(([lineId, quantity]) => ({ orderLineId: Number(lineId), quantity: Number(quantity) }));
     try {
-      const response = await createErpSalesReturn({ orderId: Number(id), reason: values.reason, lines });
+      const response = await createErpSalesReturn({ orderId: Number(id), reason: values.reason, ccUserIds:values.ccUserIds, lines });
       message.success('退货申请已创建');
       history.push(`/erp/sales-returns/${response.data.id}`);
     } catch (error: any) { message.error(error?.message || '创建失败'); }
@@ -25,5 +26,5 @@ export default function ErpSalesReturnCreate() {
     { title: '原出库仓库', dataIndex: 'warehouseName' },
     { title: '订单数量', dataIndex: 'quantity' },
     { title: '本次退货数量', render: (_, row: any) => <Form.Item name={['quantities', String(row.id)]} noStyle><InputNumber min={0} max={Number(row.quantity)} precision={0} /></Form.Item> },
-  ]} /><Form.Item name="reason" label="退货原因" rules={[{ required: true }]} style={{ marginTop: 16 }}><Input.TextArea maxLength={1000} /></Form.Item><Space><Button onClick={() => history.back()}>取消</Button><Button type="primary" onClick={() => form.submit()}>提交退货申请</Button></Space></Card></Form>}</PageContainer>;
+  ]} /><Form.Item name="reason" label="退货原因" rules={[{ required: true }]} style={{ marginTop: 16 }}><Input.TextArea maxLength={1000} /></Form.Item><ApprovalCcField /><Space><Button onClick={() => history.back()}>取消</Button><Button type="primary" onClick={() => form.submit()}>提交退货申请</Button></Space></Card></Form>}</PageContainer>;
 }

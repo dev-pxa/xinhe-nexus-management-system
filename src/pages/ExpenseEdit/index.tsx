@@ -1,3 +1,4 @@
+import ApprovalCc from '@/components/ApprovalCc';
 import { getAuthenticatedUser } from '@/services/authState';
 import Nudge from '@/pages/ApprovalCenter/Nudge';
 import {
@@ -38,7 +39,7 @@ import {
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './index.less';
 
 dayjs.extend(utc);
@@ -76,22 +77,50 @@ const nodeStatusMap: Record<string, string> = {
   SKIPPED: '已跳过',
 };
 
+type DraftItem = ManagementAPI.ExpenseItem & { rowKey: number };
+type Operation = 'save' | 'upload' | 'submit';
+
 export default function ExpenseEditPage() {
   const { id } = useParams<{ id: string }>();
   const [claim, setClaim] = useState<ManagementAPI.ExpenseClaim>();
-  const [items, setItems] = useState<ManagementAPI.ExpenseItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<DraftItem[]>([]);
+  const nextKey = useRef(0);
+  const busy = useRef(false);
+  const [operation, setOperation] = useState<Operation>();
+  const loading = !!operation;
+  const run = async (type: Operation, action: () => Promise<unknown>) => {
+    if (busy.current) throw new Error('请等待当前操作完成');
+    busy.current = true;
+    setOperation(type);
+    try {
+      await action();
+    } finally {
+      busy.current = false;
+      setOperation(undefined);
+    }
+  };
   const [reviewing, setReviewing] = useState(false);
   const [previewAttachment, setPreviewAttachment] =
     useState<ManagementAPI.ExpenseAttachment>();
   const editable = claim?.status === 'DRAFT' || claim?.status === 'REJECTED';
 
+  const [ccUserIds,setCcUserIds] = useState<number[]>([]);
+  const applyClaim = (data: ManagementAPI.ExpenseClaim) => {
+    setClaim(data);
+    setCcUserIds(data.ccUserIds || []);
+    const draft = ['DRAFT','REJECTED'].includes(data.status);
+    setItems((data.items || []).map(item => ({
+      ...item,
+      rowKey: ++nextKey.current,
+      amount: draft && item.amount === 0 ? undefined : item.amount,
+    })));
+  };
+
   const load = async () => {
     if (!id || id === 'new') return;
     const response = await getExpense(Number(id));
     if (response.code === 0 && response.data) {
-      setClaim(response.data);
-      setItems(response.data.items || []);
+      applyClaim(response.data);
     } else message.error(response.message);
   };
 
@@ -99,8 +128,7 @@ export default function ExpenseEditPage() {
     if (id === 'new') {
       void createExpense().then((response) => {
         if (response.code === 0 && response.data) {
-          setClaim(response.data);
-          setItems(response.data.items || []);
+          applyClaim(response.data);
           history.replace(`/oa/expense/${response.data.id}`);
         } else message.error(response.message);
       });
@@ -129,11 +157,10 @@ export default function ExpenseEditPage() {
         itemIndex === index ? { ...item, ...patch } : item,
       ),
     );
-  const addItem = () =>
-    setItems((current) => [
-      ...current,
-      { expenseCategory: 'OTHER', amount: 0 },
-    ]);
+  const addItem = () => {
+    const rowKey = ++nextKey.current;
+    setItems(current => [...current, { rowKey, expenseCategory: 'OTHER' }]);
+  };
 
   const save = async (
     showSuccess = true,
@@ -144,21 +171,32 @@ export default function ExpenseEditPage() {
       message.error('费用日期不能晚于今天');
       return undefined;
     }
-    setLoading(true);
     try {
-      const response = await saveExpense(claim.id, items);
+      const response = await saveExpense(
+        claim.id,
+        items.map(({ rowKey, ...item }) => ({ ...item, amount: item.amount ?? 0 })),
+        ccUserIds,
+      );
       if (response.code !== 0 || !response.data) {
         message.error(response.message || '费用明细保存失败');
         return undefined;
       }
-      setClaim(response.data);
-      setItems(response.data.items || []);
+      const saved = response.data;
+      // New rows are appended in request order. Keep each input mounted while its ID arrives.
+      setClaim(current => current?.id === saved.id ? saved : current);
+      setItems(current => current.map((item, index) => {
+        const submitted = items[index];
+        if (submitted?.rowKey !== item.rowKey) return item;
+        return {
+          ...item,
+          id: item.id ?? saved.items?.[index]?.id,
+          amount: item === submitted && item.amount === 0 ? undefined : item.amount,
+        };
+      }));
       if (showSuccess) message.success('已暂存');
       return response.data;
     } catch {
       return undefined;
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -186,22 +224,27 @@ export default function ExpenseEditPage() {
     );
     if (response.code !== 0)
       throw new Error(response.message || '附件上传失败');
-    await load();
+    const refreshed = await getExpense(claim.id);
+    if (refreshed.code === 0 && refreshed.data) {
+      setClaim(current => current && current.id === claim.id
+        ? {...current,attachments:refreshed.data.attachments} : current);
+    }
   };
 
   const submit = async () => {
+    const invalid = items.findIndex(item=>!(Number(item.amount)>0));
+    if (invalid>=0) {
+      message.error('第 '+(invalid+1)+' 条费用明细请输入大于 0 的金额');
+      document.getElementById('expense-amount-'+invalid)?.focus();
+      return;
+    }
     const saved = await save(false);
     if (!saved) return;
-    setLoading(true);
-    try {
-      const response = await submitExpense(saved.id, saved.version);
-      if (response.code === 0) {
-        message.success('提交成功');
-        await load();
-      } else message.error(response.message);
-    } finally {
-      setLoading(false);
-    }
+    const response = await submitExpense(saved.id, saved.version);
+    if (response.code === 0) {
+      message.success('提交成功');
+      await load();
+    } else message.error(response.message);
   };
 
   const withdraw = () => {
@@ -342,6 +385,7 @@ export default function ExpenseEditPage() {
                 ghost
                 size="small"
                 icon={<PlusOutlined />}
+                disabled={loading}
                 onClick={addItem}
               >
                 新增条目
@@ -356,7 +400,7 @@ export default function ExpenseEditPage() {
           )}
           {items.map((item, index) => (
             <Card.Grid
-              key={item.id || `new-${index}`}
+              key={item.rowKey}
               className={styles.expenseItem}
             >
               {editable && (
@@ -365,6 +409,7 @@ export default function ExpenseEditPage() {
                     type="link"
                     danger
                     size="small"
+                    disabled={loading}
                     icon={<DeleteOutlined />}
                     onClick={() =>
                       Modal.confirm({
@@ -389,7 +434,7 @@ export default function ExpenseEditPage() {
               <div className={styles.fieldRow}>
                 <span className={styles.fieldLabel}>报销类型</span>
                 <Select
-                  disabled={!editable}
+                  disabled={!editable || operation === 'submit'}
                   value={item.expenseCategory}
                   options={categories.map((category) => ({
                     value: category.key,
@@ -405,7 +450,7 @@ export default function ExpenseEditPage() {
                 <span className={styles.fieldLabel}>费用日期</span>
                 <DatePicker
                   aria-label="费用日期"
-                  disabled={!editable}
+                  disabled={!editable || operation === 'submit'}
                   disabledDate={(date) =>
                     date.format(expenseDateFormat) > todayExpenseDate()
                   }
@@ -420,7 +465,7 @@ export default function ExpenseEditPage() {
               <div className={styles.fieldRow}>
                 <span className={styles.fieldLabel}>费用地点</span>
                 <Input
-                  disabled={!editable}
+                  disabled={!editable || operation === 'submit'}
                   placeholder="请输入费用发生地点"
                   value={item.expenseLocation}
                   onChange={(event) =>
@@ -432,13 +477,14 @@ export default function ExpenseEditPage() {
                 <span className={styles.fieldLabel}>费用金额</span>
                 <InputNumber
                   className={styles.amountInput}
-                  disabled={!editable}
+                  disabled={!editable || operation === 'submit'}
                   min={0}
                   precision={2}
                   placeholder="请输入金额"
-                  value={item.amount}
+                  id={`expense-amount-${index}`}
+                  value={item.amount ?? null}
                   onChange={(value) =>
-                    updateItem(index, { amount: Number(value || 0) })
+                    updateItem(index, { amount: value == null ? undefined : Number(value) })
                   }
                 />
                 <span className={styles.currencyLabel}>元</span>
@@ -450,6 +496,7 @@ export default function ExpenseEditPage() {
                       {(['INVOICE', 'OTHER'] as const).map((kind) => (
                         <Upload.Dragger
                           key={kind}
+                          disabled={loading}
                           className={styles.uploadBox}
                           showUploadList={false}
                           accept=".pdf,.jpg,.jpeg,.png"
@@ -459,7 +506,7 @@ export default function ExpenseEditPage() {
                             onError,
                           }) => {
                             try {
-                              await uploadAttachment(index, kind, file as File);
+                              await run('upload', () => uploadAttachment(index, kind, file as File));
                               message.success(
                                 kind === 'INVOICE'
                                   ? '发票上传成功'
@@ -475,7 +522,7 @@ export default function ExpenseEditPage() {
                           <p className="ant-upload-drag-icon">
                             <InboxOutlined />
                           </p>
-                          <Button type="primary" ghost>
+                          <Button type="primary" disabled={loading} ghost>
                             {kind === 'INVOICE' ? '上传发票' : '上传其他附件'}
                           </Button>
                           <p className="ant-upload-hint">限 PDF/JPG/PNG</p>
@@ -502,6 +549,11 @@ export default function ExpenseEditPage() {
             </Card.Grid>
           ))}
         </Card>
+        {claim && (editable || ccUserIds.length>0) && (
+          <Card title={editable ? '抄送人（选填）' : '抄送人'}>
+            <ApprovalCc value={ccUserIds} onChange={setCcUserIds} readOnly={!editable} disabled={loading} />
+          </Card>
+        )}
         {claim?.approvalNodes?.length ? (
           <Card
             title={
@@ -550,13 +602,18 @@ export default function ExpenseEditPage() {
         <Divider />
         {editable && (
           <Space className={styles.bottomActions}>
-            <Button loading={loading} onClick={() => void save()}>
+            <Button
+              loading={operation === 'save'}
+              disabled={loading}
+              onClick={() => void run('save', save)}
+            >
               暂存
             </Button>
             <Button
               type="primary"
-              loading={loading}
-              onClick={() => void submit()}
+              loading={operation === 'submit'}
+              disabled={loading}
+              onClick={() => void run('submit', submit)}
             >
               提交
             </Button>

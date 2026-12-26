@@ -137,6 +137,8 @@ declare namespace ManagementAPI {
   };
 
   type ProfileChangeRequest = {
+    ccUserIds?: number[];
+    ccNames?: string[];
     id: number;
     status: string;
     beforeData?: string;
@@ -270,6 +272,8 @@ declare namespace ManagementAPI {
   };
 
   type AttendanceCorrection = {
+    ccUserIds?: number[];
+    ccNames?: string[];
     id: number;
     userId?: number;
     userName?: string;
@@ -335,6 +339,7 @@ declare namespace ManagementAPI {
   };
 
   type ExpenseClaim = {
+    ccUserIds?: number[];
     applicantUserId?: number;
     id: number;
     claimNo: string;

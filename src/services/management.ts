@@ -288,6 +288,7 @@ export const adminPunchAttendance = (data: {
   );
 
 export const createAttendanceCorrection = (data: {
+  ccUserIds?: number[];
   requestedPunchTime: string;
   punchType?: string;
   latitude?: number;
@@ -342,12 +343,13 @@ export const getExpense = (id: number) =>
 export const saveExpense = (
   id: number,
   items: ManagementAPI.ExpenseItem[],
+  ccUserIds: number[],
 ) =>
   request<API.ApiResponse<ManagementAPI.ExpenseClaim>>(
     `/api/oa/expenses/${id}`,
     {
       method: 'PUT',
-      data: { items },
+      data: { items, ccUserIds },
     },
   );
 

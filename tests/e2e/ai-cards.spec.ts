@@ -754,7 +754,11 @@ for (const width of [1440, 390]) {
               (await el.locator('.ai-actions button').allTextContents()).map(
                 (t) => t.replace(/\s/g, ''),
               ),
-            ).toEqual(['确认提交', '取消']);
+            ).toEqual(
+              oa && ['12', '15'].includes(key)
+                ? ['确认提交', '修改抄送人', '取消']
+                : ['确认提交', '取消'],
+            );
           const modal = key === '09' || (oa && key === '04');
           if (modal) {
             if (folder && oa)

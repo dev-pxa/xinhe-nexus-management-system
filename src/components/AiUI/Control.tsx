@@ -1,3 +1,4 @@
+import ApprovalCc from '@/components/ApprovalCc';
 import type { Field, Input as FieldValue } from '@/services/aiTypes';
 import { Button, Input, Radio, Select, Switch } from 'antd';
 export function Control({
@@ -12,6 +13,11 @@ export function Control({
   disabled: boolean;
 }) {
   const common = { 'aria-label': f.label, disabled: disabled || f.readOnly };
+  if (f.key === 'ccUserIds' && f.kind === 'text') {
+    return <ApprovalCc disabled={common.disabled}
+      value={typeof value==='string' && value ? value.split(',').map(Number) : []}
+      onChange={ids=>change(ids.join(','))} />;
+  }
   if (f.kind === 'select') {
     if (f.appearance === 'segmented')
       return (

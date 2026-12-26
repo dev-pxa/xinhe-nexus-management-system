@@ -107,6 +107,7 @@ export default function CrmSalesOrderDetail() {
               <Descriptions.Item label="收货地址" span={3}>
                 {order.shippingAddress || '—'}
               </Descriptions.Item>
+              {!!order.ccNames?.length && <Descriptions.Item label="抄送人">{order.ccNames.join("、")}</Descriptions.Item>}
               <Descriptions.Item label="备注" span={3}>
                 {order.remark || '—'}
               </Descriptions.Item>

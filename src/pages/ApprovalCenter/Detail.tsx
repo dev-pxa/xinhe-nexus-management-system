@@ -41,6 +41,7 @@ const category: Record<string, string> = {
 };
 const nodeStatus: Record<string, string> = {
   APPROVED: '已通过',
+  OPEN: '已通过',
   PENDING: '待审核',
   REJECTED: '已驳回',
   CANCELLED: '已结束',
@@ -87,8 +88,10 @@ function Evidence({
   data: d,
   task,
   url,
+  ccOnly,
 }: {
-  type: Kind;
+  type: Kind | 'RETURN';
+  ccOnly?: boolean;
   data: any;
   task: Task;
   url: string;
@@ -137,7 +140,7 @@ function Evidence({
                 ['申请原因', d.reason],
                 [
                   '证明附件',
-                  d.attachmentName ? (
+                  ccOnly ? '抄送不包含附件' : d.attachmentName ? (
                     <Attachment
                       url={url + '/attachment'}
                       name={d.attachmentName}
@@ -154,7 +157,7 @@ function Evidence({
             <LeaveDays days={d.days || []} />
           </Card>
           <Card title="审批记录">
-            <ApprovalProgress detail={d} company={task.companyId} readOnly />
+            <ApprovalProgress detail={d} company={task.companyId} hideReminders={ccOnly} readOnly />
           </Card>
         </>
       );
@@ -182,7 +185,7 @@ function Evidence({
                     ['备注', i.remark],
                     [
                       '凭证',
-                      <Space wrap>
+                      ccOnly ? '抄送不包含附件' : <Space wrap>
                         {d.attachments
                           ?.filter((a: any) => a.itemId === i.id)
                           .map((a: any) => (
@@ -207,12 +210,23 @@ function Evidence({
                 {n.status === 'SKIPPED' && '部门负责人 · '}
                 {n.reviewerName || '待确定审批人'} ·{' '}
                 {nodeStatus[n.status] || '未知状态'} {n.actedAt} {n.opinion}
-                {!n.preview && n.status !== 'SKIPPED' && <Nudge kind="EXPENSE" id={task.id} company={task.companyId} revision={n.approvalRound} node={n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING'} past={n.status!=='PENDING' || task.node!==(n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING')} readOnly />}
+                {!ccOnly && !n.preview && n.status !== 'SKIPPED' && <Nudge kind="EXPENSE" id={task.id} company={task.companyId} revision={n.approvalRound} node={n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING'} past={n.status!=='PENDING' || task.node!==(n.nodeType==='FINAL_APPROVER'?'REVIEWING':'PENDING')} readOnly />}
               </div>
             ))}
           </Card>
         </>
       );
+    case 'RETURN':
+      return <Card title="销售退货详情">
+        <Fields values={[
+          ['原订单号',d.orderNo], ['客户',d.customerName], ['退货原因',d.reason], ['审核意见',d.approvalOpinion]
+        ]} />
+        {d.lines?.map((line:any)=><Card size="small" key={line.id} title={line.productName}>
+          <Fields values={[
+            ['商品编号',line.productCode], ['退货仓库',line.warehouseName], ['退货数量',line.quantity], ['退货金额','¥'+line.amount]
+          ]}/>
+        </Card>)}
+      </Card>;
     case 'ERP':
     case 'SALES':
       return (
@@ -221,7 +235,7 @@ function Evidence({
             <Fields
               values={[
                 ['客户', d.customerName],
-                ['销售人员', d.salespersonName || d.creatorName],
+                ['销售人员', d.salespersonName || d.creatorName || task.applicantName],
                 ['联系电话', d.phone],
                 ['收货地址', d.shippingAddress],
                 ['订单金额', '¥' + d.totalAmount],
@@ -262,6 +276,8 @@ function Evidence({
 
 type Detail = {
   resultOnly?: boolean;
+  ccOnly?: boolean;
+  approvedAt?: string;
   companyName: string;
   task: Task;
   data: any;
@@ -316,7 +332,7 @@ export default function DetailPage() {
       state,
     );
   async function decide(approve: boolean) {
-    if (!detail || locked.current) return;
+    if (!detail || detail.resultOnly || locked.current) return;
     if (
       !approve &&
       !(
@@ -368,7 +384,7 @@ export default function DetailPage() {
   return (
     <PageContainer
       title={
-        (labels[type as Kind] || '事项') +
+        (String(type)==='RETURN'?'销售退货':labels[type as Kind] || '事项') +
         (detail?.resultOnly ? '申请详情' : '审核')
       }
       onBack={back}
@@ -390,12 +406,14 @@ export default function DetailPage() {
         <Spin />
       ) : (
         <div className="approval-detail">
+          {detail.ccOnly && <Alert type="success" message="终审已通过 · 抄送只读" description={'通过时间　'+dayjs(detail.approvedAt).format('YYYY-MM-DD HH:mm')} />}
           <Card title={detail.companyName}>
             <Fields
               values={[
                 ['申请人', detail.task.applicantName],
                 ...(detail.data.candidateNames ? [['部门审批人',detail.data.candidateNames] as [string,string]]:[]),
                 ['事项编号', detail.task.documentNo],
+                ...(detail.data.ccNames?.length ? [['抄送人',detail.data.ccNames.join('、')] as [string,string]]:[]),
                 [
                   detail.resultOnly ? '审核结果' : '当前节点',
                   detail.resultOnly
@@ -409,9 +427,12 @@ export default function DetailPage() {
               ]}
             />
           </Card>
-          {(!['LEAVE','EXPENSE'].includes(type as Kind) || detail.resultOnly) &&
+          {!detail.ccOnly && (!['LEAVE','EXPENSE'].includes(type as Kind) || detail.resultOnly) &&
             <Nudge kind={type as Kind} id={detail.task.id} company={detail.task.companyId} node={detail.task.node} readOnly />}
-          <Evidence type={type as Kind} data={detail.data} task={detail.task} url={url} />
+          <Evidence ccOnly={detail.ccOnly} type={type as Kind} data={detail.data} task={detail.task} url={url} />
+          {detail.ccOnly && detail.data.approvalComment && <Card title="审批意见">
+            {type==='SALES'?<RichTextContent html={detail.data.approvalComment}/>:detail.data.approvalComment}
+          </Card>}
           {detail.resultOnly && detail.data.reviewComment && (
             <Card title="审批意见">{detail.data.reviewComment}</Card>
           )}

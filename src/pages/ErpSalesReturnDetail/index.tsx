@@ -28,7 +28,8 @@ export default function ErpSalesReturnDetail() {
             <Descriptions.Item label="正式订单号">{data.orderNo}</Descriptions.Item>
             <Descriptions.Item label="客户名称">{data.customerName}</Descriptions.Item>
             <Descriptions.Item label="状态"><Tag color={returnStatus(data.status).color}>{returnStatus(data.status).text}</Tag></Descriptions.Item>
-            <Descriptions.Item label="退货原因">{data.reason}</Descriptions.Item>
+            {!!data.ccNames?.length && <Descriptions.Item label="抄送人">{data.ccNames.join("、")}</Descriptions.Item>}
+              <Descriptions.Item label="退货原因">{data.reason}</Descriptions.Item>
             <Descriptions.Item label="审核意见">{data.approvalOpinion || '-'}</Descriptions.Item>
           </Descriptions>
         </Card>

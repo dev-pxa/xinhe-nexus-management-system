@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import Nudge from '@/pages/ApprovalCenter/Nudge';
 import { ProfileChangeDiff } from '@/components/ProfileChangeDiff';
 import { clearAccountDraft } from '@/services/accountDrafts';
@@ -403,6 +404,7 @@ export default function PersonalProfilePage() {
                   </>
                 )}
               </Form.List>
+              <ApprovalCcField />
               <div
                 style={{
                   marginTop: 24,
@@ -456,6 +458,7 @@ export default function PersonalProfilePage() {
               <Button onClick={() => setSelectedChange(undefined)}>关闭</Button>
             }
           >
+            {!!selectedChange?.ccNames?.length && <p>抄送人　{selectedChange.ccNames.join("、")}</p>}
             {selectedChange && (
               <ProfileChangeDiff
                 beforeData={selectedChange.beforeData}

@@ -1,3 +1,4 @@
+import { ApprovalCcField } from '@/components/ApprovalCc';
 import DepartmentReviewers from '@/components/DepartmentReviewers';
 import {
   createCrmSalesOrder,
@@ -68,6 +69,7 @@ export default function CrmSalesOrderEditPage() {
             phone: order.phone,
             shippingAddress: order.shippingAddress,
             remark: order.remark,
+            ccUserIds: order.ccUserIds || [],
             version: order.version,
             lines: (order.lines || []).map((line: any) => ({
               productId: line.productId,
@@ -116,6 +118,7 @@ export default function CrmSalesOrderEditPage() {
         shippingAddress: values.shippingAddress,
         remark: values.remark,
         version: values.version,
+        ccUserIds: values.ccUserIds,
         lines: values.lines.map((line: any) => ({
           productId: line.productId,
           quantity: line.quantity,
@@ -294,6 +297,7 @@ export default function CrmSalesOrderEditPage() {
           <Form.Item name="remark" label="订单备注">
             <Input.TextArea rows={3} maxLength={1000} />
           </Form.Item>
+          <ApprovalCcField />
         </Card>
         <Card>
           <Statistic title="订单总价" value={total} precision={2} prefix="¥" />

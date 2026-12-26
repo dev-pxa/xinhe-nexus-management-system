@@ -27,7 +27,39 @@ type Delivery = {
   time: string;
   status: string;
 };
-type History = { enabled: boolean; revision: number; records: Delivery[] };
+type CopyStatus = {
+  name: string;
+  status: string;
+  attempts?: number;
+  time?: string;
+};
+type History = {
+  enabled: boolean;
+  revision: number;
+  records: Delivery[];
+  copies?: CopyStatus[];
+};
+function currentCopies(data: History, kind: Kind): CopyStatus[] {
+  if (data.copies) return data.copies;
+  const revision = data.revision - (kind === 'SALES' || kind === 'ERP' ? 1 : 0);
+  return data.records.filter(
+    (r) => r.triggerType === 'CC' && r.revision === revision,
+  );
+}
+function copyLabel(row: CopyStatus) {
+  switch (row.status) {
+    case 'READY':
+      return row.attempts ? '等待重试' : '等待发送';
+    case 'DISABLED':
+      return '未发送 · 公司未开启飞书审核提醒';
+    case 'UNBOUND':
+      return '未发送 · 抄送人未绑定飞书';
+    case 'UNAVAILABLE':
+      return '未发送 · 抄送人或飞书账号不可用';
+    default:
+      return label(row.status, false);
+  }
+}
 type Props = {
   kind: Kind;
   id: number;
@@ -132,17 +164,20 @@ function DeliveryStatus({
   const [waiting, setWaiting] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [stalled, setStalled] = useState(false);
+  const [copiesStalled, setCopiesStalled] = useState(false);
   const [sending, setSending] = useState(false);
   const busy = useRef(false);
   const mobile = !Grid.useBreakpoint().md;
   const base = '/api/approval-center/reminders/' + kind + '/' + id;
   const url = company ? base + '?company=' + company : base;
-  const result = ['APPROVED', 'REJECTED'].includes(node);
+  const approved = node === 'APPROVED' || (kind === 'ERP' && node === 'OPEN');
+  const result = approved || node === 'REJECTED';
   useEffect(() => {
     let active = true;
     let checkedEmpty = false;
     let timer: ReturnType<typeof setTimeout>;
     const deadline = Date.now() + 30000;
+    const copyDeadline = Date.now() + 90000;
     async function load() {
       try {
         const value = await fetchHistory(url, scope);
@@ -152,6 +187,7 @@ function DeliveryStatus({
         setError('');
         const current = value.records.filter(
           (r) =>
+            r.triggerType !== 'CC' &&
             r.node === node &&
             r.revision ===
               (revision ?? value.revision - (previousSalesRevision ? 1 : 0)),
@@ -159,6 +195,13 @@ function DeliveryStatus({
         const unresolved =
           current.some((r) => r.status === 'SENDING') ||
           (waiting && !current.some((r) => r.attempt === waiting));
+        const pendingCopies =
+          approved &&
+          currentCopies(value, kind).some(
+            (row) => row.status === 'READY' || row.status === 'SENDING',
+          );
+        const pollCopies = pendingCopies && Date.now() < copyDeadline;
+        setCopiesStalled(pendingCopies && !pollCopies);
         if (
           !checkedEmpty &&
           !past &&
@@ -173,6 +216,8 @@ function DeliveryStatus({
         else {
           if (waiting) setWaiting('');
           if (unresolved) setStalled(true);
+          if (pollCopies)
+            timer = setTimeout(load, Date.now() < deadline ? 1500 : 5000);
         }
       } catch {
         if (active) {
@@ -197,13 +242,17 @@ function DeliveryStatus({
     stalled,
     previousSalesRevision,
     past,
+    approved,
+    kind,
   ]);
   const records = (data?.records || []).filter(
     (r) =>
+      r.triggerType !== 'CC' &&
       r.node === node &&
       r.revision ===
         (revision ?? (data?.revision ?? 0) - (previousSalesRevision ? 1 : 0)),
   );
+  const copies = approved && data ? currentCopies(data, kind) : [];
   const groups = new Map<string, Delivery[]>();
   for (const row of records) {
     const group = groups.get(row.attempt);
@@ -280,7 +329,7 @@ function DeliveryStatus({
         </Typography.Text>
       )}
       <Space wrap size="middle" className={styles.controls}>
-        {(error || stalled) && (
+        {(error || stalled || copiesStalled) && (
           <Button
             type="link"
             size="small"
@@ -292,7 +341,7 @@ function DeliveryStatus({
             刷新状态
           </Button>
         )}
-        {latest && (
+        {(latest || copies.length > 0) && (
           <Button
             type="link"
             size="small"
@@ -326,6 +375,28 @@ function DeliveryStatus({
         height={mobile ? '70dvh' : undefined}
         width={mobile ? undefined : 420}
       >
+        {copies.length > 0 && (
+          <>
+            <Typography.Title level={5}>终审抄送</Typography.Title>
+            {copies.map((row, index) => (
+              <div key={index} className={styles.person}>
+                <span>{row.name}</span>
+                <Typography.Text type="secondary">
+                  {copyLabel(row)}
+                  {row.time && ' · ' + timeLabel(row.time)}
+                </Typography.Text>
+              </div>
+            ))}
+            {(copiesStalled || error) && (
+              <Button type="link" onClick={() => setRefresh((n) => n + 1)}>
+                刷新抄送状态
+              </Button>
+            )}
+            {latest && (
+              <Typography.Title level={5}>申请人结果通知</Typography.Title>
+            )}
+          </>
+        )}
         <Timeline
           items={attempts.map((rows) => ({
             children: (
